@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türksat Kanal Sıralama Paneli</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>📺</text></svg>">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="ust">
+  <div class="ust-ic">
+    <div class="logo">📺 <span>Türksat Kanal Sıralama Paneli</span></div>
+    <div class="adimlar">
+      <span class="adim" data-adim="1">1 · Cihaz</span>
+      <span class="adim" data-adim="2">2 · Liste</span>
+      <span class="adim" data-adim="3">3 · Sıralama</span>
+      <span class="adim" data-adim="4">4 · USB'ye Aktar</span>
+    </div>
+  </div>
+</header>
+
+<main class="duzen">
+
+  <!-- ============================================================ SOL: CİHAZ -->
+  <section class="sutun sol">
+    <h2>1 · Televizyonunuz</h2>
+
+    <label class="alan">
+      <span>Cihaz türü</span>
+      <select id="kategori">
+        <option value="tv">Televizyon</option>
+        <option value="alici">Uydu alıcısı</option>
+      </select>
+    </label>
+
+    <label class="alan">
+      <span>Marka</span>
+      <select id="marka"></select>
+    </label>
+
+    <label class="alan">
+      <span>Model kodu <small>(TV arkasındaki etikette yazar)</small></span>
+      <input id="model" list="model-onerileri" placeholder="örn. UE55TU8500, 55NANO796NE, TX-55JZ1500">
+      <datalist id="model-onerileri"></datalist>
+    </label>
+
+    <label class="alan">
+      <span>Model serisi</span>
+      <select id="seri"><option value="">— otomatik —</option></select>
+    </label>
+
+    <div id="cihaz-karti" class="kart"></div>
+
+    <div class="kart yumusak">
+      <h3>USB adımları</h3>
+      <ol id="usb-adimlari" class="usb"></ol>
+    </div>
+
+    <div class="kart uyari">
+      <strong>Önce yedek alın.</strong>
+      TV'den USB'ye aldığınız orijinal dosyanın bir kopyasını bilgisayarınızda
+      saklayın. Bir sorun çıkarsa o dosyayı geri yükleyerek eski listeye dönersiniz.
+    </div>
+  </section>
+
+  <!-- ========================================================= ORTA: SIRALAMA -->
+  <section class="sutun orta">
+    <div class="orta-baslik">
+      <h2>3 · Kanal sırası</h2>
+      <span id="kanal-sayisi" class="rozet">0 kanal</span>
+    </div>
+
+    <div class="arac-cubugu">
+      <input id="ara" type="search" placeholder="Kanal ara…">
+      <select id="grup-filtre"><option value="">Tüm gruplar</option></select>
+      <button id="btn-sablon" class="birincil" title="Listeyi Türksat şablon sırasına göre dizer">Türksat sırası uygula</button>
+      <button id="btn-ada-gore">A → Z</button>
+      <button id="btn-numaraya-gore">Numaraya göre</button>
+      <button id="btn-ters">Ters çevir</button>
+    </div>
+
+    <div class="arac-cubugu ikincil">
+      <button id="btn-en-uste" disabled>⤒ En üste</button>
+      <button id="btn-yukari" disabled>↑ Yukarı</button>
+      <button id="btn-asagi" disabled>↓ Aşağı</button>
+      <button id="btn-en-alta" disabled>⤓ En alta</button>
+      <span class="ayirac"></span>
+      <label class="satir-ici"><input type="checkbox" id="tumunu-sec"> Tümünü seç</label>
+      <span id="secim-bilgi" class="ipucu"></span>
+      <span class="ayirac"></span>
+      <button id="btn-geri">↶ Geri al</button>
+    </div>
+
+    <ul id="liste" class="liste"></ul>
+    <p id="liste-bos" class="bos">
+      Henüz kanal yok. Sağdaki panelden TV'nizden aldığınız kanal listesi dosyasını yükleyin
+      ya da Türksat şablonuyla boş bir sıralama başlatın.
+    </p>
+  </section>
+
+  <!-- ========================================================== SAĞ: DOSYALAR -->
+  <section class="sutun sag">
+    <h2>2 · Kanal listesini yükle</h2>
+
+    <div id="birak" class="birakma-alani">
+      <p><strong>Dosyayı buraya sürükleyin</strong></p>
+      <p class="ipucu">.scm · .TLL · .xml · .bin · .dat · .db · .zip · .csv · .m3u</p>
+      <div class="dugmeler">
+        <button id="btn-dosya">Dosya seç</button>
+        <button id="btn-klasor">Klasör seç</button>
+      </div>
+      <input id="dosya-girisi" type="file" hidden>
+      <input id="klasor-girisi" type="file" hidden webkitdirectory directory multiple>
+      <button id="btn-sablonla-basla" class="baglanti">Dosyasız başla · Türksat şablonunu yükle</button>
+    </div>
+
+    <div id="dosya-karti" class="kart gizli"></div>
+
+    <details id="profil-bolumu" class="kart gizli">
+      <summary>İkili dosya profili (ileri düzey)</summary>
+      <p class="ipucu">
+        Kanal adları listede yanlış görünüyorsa buradaki değerleri değiştirip
+        “Yeniden oku” deyin. Değişiklik yalnızca çıktı dosyasının sıralamasını etkiler.
+      </p>
+      <div id="aday-listesi"></div>
+      <div class="izgara">
+        <label>Kayıt boyutu <input id="pr-kayit" type="number" min="1"></label>
+        <label>Başlık boyutu <input id="pr-baslik" type="number" min="0"></label>
+        <label>Ad adresi <input id="pr-ad" type="number" min="0"></label>
+        <label>Ad uzunluğu <input id="pr-adbayt" type="number" min="1"></label>
+        <label>Ad kodlaması
+          <select id="pr-kodlama">
+            <option value="utf-8">UTF-8</option>
+            <option value="utf-16le">UTF-16 LE</option>
+            <option value="utf-16be">UTF-16 BE</option>
+            <option value="windows-1254">Windows-1254 (Türkçe)</option>
+          </select>
+        </label>
+        <label>Numara adresi <input id="pr-num" type="number" min="0"></label>
+        <label>Numara baytı
+          <select id="pr-numbayt"><option>1</option><option>2</option><option>4</option><option value="0">yok</option></select>
+        </label>
+        <label>Bayt sırası
+          <select id="pr-endian"><option value="le">Little endian</option><option value="be">Big endian</option></select>
+        </label>
+        <label>Sıralama yöntemi
+          <select id="pr-siralama">
+            <option value="kayit">Kayıtları fiziksel olarak taşı</option>
+            <option value="numara">Sadece numara alanını yaz</option>
+            <option value="ikisi">İkisini birden</option>
+          </select>
+        </label>
+        <label>Sağlama (CRC)
+          <select id="pr-crc"><option value="yok">Yok</option><option value="crc32-son4">Son 4 bayt CRC-32</option></select>
+        </label>
+      </div>
+      <button id="btn-yeniden-oku">Yeniden oku</button>
+    </details>
+
+    <h2>4 · Dışa aktar</h2>
+    <div class="kart">
+      <button id="btn-tv-formati" class="birincil buyuk">TV formatında indir</button>
+      <p id="tv-formati-not" class="ipucu"></p>
+      <div class="dugmeler">
+        <button id="btn-csv">CSV</button>
+        <button id="btn-m3u">M3U</button>
+        <button id="btn-json">Proje yedeği</button>
+        <button id="btn-enigma2">Enigma2</button>
+      </div>
+    </div>
+
+    <div id="gunluk" class="kart gunluk"></div>
+  </section>
+</main>
+
+<script src="src/core/util.js"></script>
+<script src="src/core/zip.js"></script>
+<script src="src/core/binary.js"></script>
+<script src="src/core/xml.js"></script>
+<script src="src/core/text.js"></script>
+<script src="src/data/formats.js"></script>
+<script src="src/data/brands.js"></script>
+<script src="src/data/turksat.js"></script>
+<script src="src/ui/app.js"></script>
+</body>
+</html>
