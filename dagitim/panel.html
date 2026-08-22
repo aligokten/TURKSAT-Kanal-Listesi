@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türksat Kanal Sıralama Paneli</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Ctext%20y='26'%20font-size='26'%3E📺%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  /* Açık tema tam palet. Koyu tema yalnızca bu simgeleri yeniden tanımlar. */
+  --zemin: #f1f5f9;
+  --yuzey: #ffffff;
+  --yuzey2: #f8fafc;
+  --cizgi: #dbe3ec;
+  --metin: #0f172a;
+  --soluk: #64748b;
+  --vurgu: #0284c7;
+  --vurgu2: #0ea5e9;
+  --vurgu-metin: #04121c;
+  --uyari: #b45309;
+  --hata: #be123c;
+  --iyi: #15803d;
+  --r: 10px;
+}
+/* Sistem koyu tema — panelde açık tema seçilmediyse geçerli. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --zemin: #0f1420; --yuzey: #161d2c; --yuzey2: #1e2739; --cizgi: #2a3448;
+    --metin: #e6ecf5; --soluk: #94a3b8; --vurgu: #38bdf8; --vurgu2: #0ea5e9;
+    --vurgu-metin: #04121c; --uyari: #f59e0b; --hata: #f43f5e; --iyi: #22c55e;
+  }
+}
+/* Açıkça koyu tema seçildiyse sistem ayarından bağımsız geçerli. */
+:root[data-theme="dark"] {
+  --zemin: #0f1420; --yuzey: #161d2c; --yuzey2: #1e2739; --cizgi: #2a3448;
+  --metin: #e6ecf5; --soluk: #94a3b8; --vurgu: #38bdf8; --vurgu2: #0ea5e9;
+  --vurgu-metin: #04121c; --uyari: #f59e0b; --hata: #f43f5e; --iyi: #22c55e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--zemin); color: var(--metin);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--soluk);
+     margin: 0 0 12px; }
+h3 { font-size: 14px; margin: 0 0 8px; }
+
+.ust { background: var(--yuzey); border-bottom: 1px solid var(--cizgi); position: sticky; top: 0; z-index: 20; }
+.ust-ic { max-width: 1600px; margin: 0 auto; padding: 12px 20px; display: flex;
+          align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.logo { font-weight: 700; font-size: 17px; }
+.adimlar { display: flex; gap: 8px; flex-wrap: wrap; }
+.adim { font-size: 12px; padding: 4px 10px; border-radius: 999px;
+        background: var(--yuzey2); color: var(--soluk); border: 1px solid var(--cizgi); }
+.adim.etkin { background: var(--vurgu2); color: var(--vurgu-metin); border-color: transparent; font-weight: 600; }
+
+.duzen { max-width: 1600px; margin: 0 auto; padding: 20px; display: grid;
+         grid-template-columns: 300px 1fr 360px; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .duzen { grid-template-columns: 1fr; } }
+
+.sutun { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--r); padding: 16px; }
+.orta { min-height: 60vh; }
+
+.alan { display: block; margin-bottom: 12px; }
+.alan > span { display: block; font-size: 13px; color: var(--soluk); margin-bottom: 4px; }
+.alan small { font-weight: 400; opacity: .75; }
+input, select, button, textarea {
+  font: inherit; color: var(--metin); background: var(--yuzey2);
+  border: 1px solid var(--cizgi); border-radius: 8px; padding: 8px 10px;
+}
+input, select { width: 100%; }
+input[type=checkbox], input[type=radio] { width: auto; }
+button { cursor: pointer; width: auto; }
+button:hover:not(:disabled) { border-color: var(--vurgu); }
+button:disabled { opacity: .4; cursor: default; }
+button.birincil { background: var(--vurgu2); color: var(--vurgu-metin); border-color: transparent; font-weight: 600; }
+button.buyuk { width: 100%; padding: 12px; font-size: 16px; margin-bottom: 8px; }
+button.baglanti { background: none; border: none; color: var(--vurgu); padding: 8px 0; text-decoration: underline; }
+
+.kart { background: var(--yuzey2); border: 1px solid var(--cizgi); border-radius: var(--r);
+        padding: 12px; margin-bottom: 14px; font-size: 14px; }
+.kart.yumusak { background: transparent; }
+.kart.uyari { border-color: var(--uyari); background: rgba(245,158,11,.08); }
+.kart.gizli { display: none; }
+.kart .satir { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+.kart .satir span:first-child { color: var(--soluk); }
+.ipucu { color: var(--soluk); font-size: 12.5px; margin: 6px 0; }
+.rozet { font-size: 12px; background: var(--yuzey2); border: 1px solid var(--cizgi);
+         border-radius: 999px; padding: 3px 10px; color: var(--soluk); }
+.rozet.iyi { color: var(--iyi); border-color: var(--iyi); }
+.rozet.uyari { color: var(--uyari); border-color: var(--uyari); }
+.rozet.hata { color: var(--hata); border-color: var(--hata); }
+
+.usb { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--soluk); }
+.usb li { margin-bottom: 6px; }
+
+.birakma-alani { border: 2px dashed var(--cizgi); border-radius: var(--r); padding: 18px;
+                 text-align: center; margin-bottom: 14px; transition: .15s; }
+.birakma-alani.uzerinde { border-color: var(--vurgu); background: rgba(56,189,248,.07); }
+.birakma-alani p { margin: 4px 0; }
+.dugmeler { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+
+.orta-baslik { display: flex; align-items: center; justify-content: space-between; }
+.arac-cubugu { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.arac-cubugu input[type=search] { flex: 1 1 160px; }
+.arac-cubugu select { flex: 0 1 160px; }
+.arac-cubugu.ikincil { font-size: 13px; }
+.arac-cubugu.ikincil button { padding: 6px 9px; font-size: 13px; }
+.satir-ici { display: inline-flex; align-items: center; gap: 6px; width: auto; font-size: 13px; color: var(--soluk); }
+.satir-ici input { width: auto; }
+.ayirac { flex: 1; }
+
+.liste { list-style: none; margin: 0; padding: 0; max-height: 62vh; overflow-y: auto;
+         border: 1px solid var(--cizgi); border-radius: var(--r); }
+.liste li { display: flex; align-items: center; gap: 10px; padding: 7px 10px;
+            border-bottom: 1px solid var(--cizgi); background: var(--yuzey); }
+.liste li:last-child { border-bottom: none; }
+.liste li.secili { background: rgba(56,189,248,.12); }
+.liste li.suruklenen { opacity: .4; }
+.liste li.hedef { border-top: 2px solid var(--vurgu); }
+.liste li.gizli { display: none; }
+.tut { cursor: grab; color: var(--soluk); user-select: none; }
+.no { width: 46px; text-align: right; color: var(--soluk); font-variant-numeric: tabular-nums; font-size: 13px; }
+.ad { flex: 1 1 auto; min-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad[contenteditable="true"]:focus { outline: 1px solid var(--vurgu); border-radius: 4px; padding: 0 3px; }
+.grup-etiketi { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--yuzey2);
+                color: var(--soluk); border: 1px solid var(--cizgi); white-space: nowrap;
+                flex: 0 0 auto; }
+.bos { color: var(--soluk); text-align: center; padding: 30px 10px; }
+
+.izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.izgara label { font-size: 12px; color: var(--soluk); display: block; }
+.izgara input, .izgara select { margin-top: 3px; }
+
+.aday { display: block; width: 100%; text-align: left; margin-bottom: 6px; font-size: 13px; }
+.aday.secili { border-color: var(--vurgu); }
+
+.gunluk { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 12px;
+          max-height: 200px; overflow-y: auto; }
+.gunluk div { padding: 2px 0; border-bottom: 1px solid var(--cizgi); }
+.gunluk div:last-child { border: none; }
+.gunluk .h { color: var(--hata); }
+.gunluk .u { color: var(--uyari); }
+.gunluk .i { color: var(--iyi); }
+
+</style>
+</head>
+<body>
+<header class="ust">
+  <div class="ust-ic">
+    <div class="logo">📺 <span>Türksat Kanal Sıralama Paneli</span></div>
+    <div class="adimlar">
+      <span class="adim" data-adim="1">1 · Cihaz</span>
+      <span class="adim" data-adim="2">2 · Liste</span>
+      <span class="adim" data-adim="3">3 · Sıralama</span>
+      <span class="adim" data-adim="4">4 · USB'ye Aktar</span>
+    </div>
+  </div>
+</header>
+
+<main class="duzen">
+
+  <!-- ============================================================ SOL: CİHAZ -->
+  <section class="sutun sol">
+    <h2>1 · Televizyonunuz</h2>
+
+    <label class="alan">
+      <span>Cihaz türü</span>
+      <select id="kategori">
+        <option value="tv">Televizyon</option>
+        <option value="alici">Uydu alıcısı</option>
+      </select>
+    </label>
+
+    <label class="alan">
+      <span>Marka</span>
+      <select id="marka"></select>
+    </label>
+
+    <label class="alan">
+      <span>Model kodu <small>(TV arkasındaki etikette yazar)</small></span>
+      <input id="model" list="model-onerileri" placeholder="örn. UE55TU8500, 55NANO796NE, TX-55JZ1500">
+      <datalist id="model-onerileri"></datalist>
+    </label>
+
+    <label class="alan">
+      <span>Model serisi</span>
+      <select id="seri"><option value="">— otomatik —</option></select>
+    </label>
+
+    <div id="cihaz-karti" class="kart"></div>
+
+    <div class="kart yumusak">
+      <h3>USB adımları</h3>
+      <ol id="usb-adimlari" class="usb"></ol>
+    </div>
+
+    <div class="kart uyari">
+      <strong>Önce yedek alın.</strong>
+      TV'den USB'ye aldığınız orijinal dosyanın bir kopyasını bilgisayarınızda
+      saklayın. Bir sorun çıkarsa o dosyayı geri yükleyerek eski listeye dönersiniz.
+    </div>
+  </section>
+
+  <!-- ========================================================= ORTA: SIRALAMA -->
+  <section class="sutun orta">
+    <div class="orta-baslik">
+      <h2>3 · Kanal sırası</h2>
+      <span id="kanal-sayisi" class="rozet">0 kanal</span>
+    </div>
+
+    <div class="arac-cubugu">
+      <input id="ara" type="search" placeholder="Kanal ara…">
+      <select id="grup-filtre"><option value="">Tüm gruplar</option></select>
+      <button id="btn-sablon" class="birincil" title="Listeyi Türksat şablon sırasına göre dizer">Türksat sırası uygula</button>
+      <button id="btn-ada-gore">A → Z</button>
+      <button id="btn-numaraya-gore">Numaraya göre</button>
+      <button id="btn-ters">Ters çevir</button>
+    </div>
+
+    <div class="arac-cubugu ikincil">
+      <button id="btn-en-uste" disabled>⤒ En üste</button>
+      <button id="btn-yukari" disabled>↑ Yukarı</button>
+      <button id="btn-asagi" disabled>↓ Aşağı</button>
+      <button id="btn-en-alta" disabled>⤓ En alta</button>
+      <span class="ayirac"></span>
+      <label class="satir-ici"><input type="checkbox" id="tumunu-sec"> Tümünü seç</label>
+      <span id="secim-bilgi" class="ipucu"></span>
+      <span class="ayirac"></span>
+      <button id="btn-geri">↶ Geri al</button>
+    </div>
+
+    <ul id="liste" class="liste"></ul>
+    <p id="liste-bos" class="bos">
+      Henüz kanal yok. Sağdaki panelden TV'nizden aldığınız kanal listesi dosyasını yükleyin
+      ya da Türksat şablonuyla boş bir sıralama başlatın.
+    </p>
+  </section>
+
+  <!-- ========================================================== SAĞ: DOSYALAR -->
+  <section class="sutun sag">
+    <h2>2 · Kanal listesini yükle</h2>
+
+    <div id="birak" class="birakma-alani">
+      <p><strong>Dosyayı buraya sürükleyin</strong></p>
+      <p class="ipucu">.scm · .TLL · .xml · .bin · .dat · .db · .zip · .csv · .m3u</p>
+      <div class="dugmeler">
+        <button id="btn-dosya">Dosya seç</button>
+        <button id="btn-klasor">Klasör seç</button>
+      </div>
+      <input id="dosya-girisi" type="file" hidden>
+      <input id="klasor-girisi" type="file" hidden webkitdirectory directory multiple>
+      <button id="btn-sablonla-basla" class="baglanti">Dosyasız başla · Türksat şablonunu yükle</button>
+    </div>
+
+    <div id="dosya-karti" class="kart gizli"></div>
+
+    <details id="profil-bolumu" class="kart gizli">
+      <summary>İkili dosya profili (ileri düzey)</summary>
+      <p class="ipucu">
+        Kanal adları listede yanlış görünüyorsa buradaki değerleri değiştirip
+        “Yeniden oku” deyin. Değişiklik yalnızca çıktı dosyasının sıralamasını etkiler.
+      </p>
+      <div id="aday-listesi"></div>
+      <div class="izgara">
+        <label>Kayıt boyutu <input id="pr-kayit" type="number" min="1"></label>
+        <label>Başlık boyutu <input id="pr-baslik" type="number" min="0"></label>
+        <label>Ad adresi <input id="pr-ad" type="number" min="0"></label>
+        <label>Ad uzunluğu <input id="pr-adbayt" type="number" min="1"></label>
+        <label>Ad kodlaması
+          <select id="pr-kodlama">
+            <option value="utf-8">UTF-8</option>
+            <option value="utf-16le">UTF-16 LE</option>
+            <option value="utf-16be">UTF-16 BE</option>
+            <option value="windows-1254">Windows-1254 (Türkçe)</option>
+          </select>
+        </label>
+        <label>Numara adresi <input id="pr-num" type="number" min="0"></label>
+        <label>Numara baytı
+          <select id="pr-numbayt"><option>1</option><option>2</option><option>4</option><option value="0">yok</option></select>
+        </label>
+        <label>Bayt sırası
+          <select id="pr-endian"><option value="le">Little endian</option><option value="be">Big endian</option></select>
+        </label>
+        <label>Sıralama yöntemi
+          <select id="pr-siralama">
+            <option value="kayit">Kayıtları fiziksel olarak taşı</option>
+            <option value="numara">Sadece numara alanını yaz</option>
+            <option value="ikisi">İkisini birden</option>
+          </select>
+        </label>
+        <label>Sağlama (CRC)
+          <select id="pr-crc"><option value="yok">Yok</option><option value="crc32-son4">Son 4 bayt CRC-32</option></select>
+        </label>
+      </div>
+      <button id="btn-yeniden-oku">Yeniden oku</button>
+    </details>
+
+    <h2>4 · Dışa aktar</h2>
+    <div class="kart">
+      <button id="btn-tv-formati" class="birincil buyuk">TV formatında indir</button>
+      <p id="tv-formati-not" class="ipucu"></p>
+      <p id="ortam-notu" class="ipucu"></p>
+      <div class="dugmeler">
+        <button id="btn-csv">CSV</button>
+        <button id="btn-m3u">M3U</button>
+        <button id="btn-json">Proje yedeği</button>
+        <button id="btn-enigma2">Enigma2</button>
+      </div>
+    </div>
+
+    <div id="gunluk" class="kart gunluk"></div>
+  </section>
+</main>
+<script>
+/* ---- src/core/util.js ---- */
+var TK = window.TK = window.TK || {};
+
+TK.util = (function () {
+  var TR_HARITA = { 'ı':'i','İ':'i','ş':'s','Ş':'s','ğ':'g','Ğ':'g','ü':'u','Ü':'u',
+                    'ö':'o','Ö':'o','ç':'c','Ç':'c','â':'a','î':'i','û':'u' };
+
+  /* Kanal adı eşleştirme için normalizasyon: "TRT 1 HD" ve "trt1" aynı anahtara düşer. */
+  function norm(s) {
+    if (s == null) return '';
+    var t = String(s).replace(/[ıİşŞğĞüÜöÖçÇâîû]/g, function (c) { return TR_HARITA[c] || c; });
+    t = t.toLowerCase();
+    t = t.replace(/\b(uhd|fhd|hd|sd|4k|8k|full ?hd|hevc|h265|h\.265|mpeg[- ]?4|mpeg[- ]?2)\b/g, ' ');
+    t = t.replace(/[^a-z0-9]+/g, '');
+    return t;
+  }
+
+  function crc32(bytes) {
+    var t = crc32.tab;
+    if (!t) {
+      t = crc32.tab = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ t[(crc ^ bytes[i]) & 0xFF];
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function metneCevir(bytes, kodlama) {
+    try { return new TextDecoder(kodlama || 'utf-8', { fatal: false }).decode(bytes); }
+    catch (e) { return new TextDecoder('utf-8').decode(bytes); }
+  }
+
+  function baytaCevir(str, kodlama, uzunluk) {
+    var out;
+    if ((kodlama || '').indexOf('utf-16') === 0) {
+      var le = kodlama !== 'utf-16be';
+      out = new Uint8Array(str.length * 2);
+      for (var i = 0; i < str.length; i++) {
+        var c = str.charCodeAt(i);
+        out[i * 2 + (le ? 0 : 1)] = c & 0xFF;
+        out[i * 2 + (le ? 1 : 0)] = (c >> 8) & 0xFF;
+      }
+    } else {
+      out = new TextEncoder().encode(str);
+    }
+    if (uzunluk == null) return out;
+    var sabit = new Uint8Array(uzunluk);
+    sabit.set(out.subarray(0, uzunluk));
+    return sabit;
+  }
+
+  /* Yazdırılabilir metin oranı: ikili kayıt içinde isim alanı arayan sezgisel. */
+  function metinSkoru(bytes) {
+    if (!bytes.length) return 0;
+    var iyi = 0, bitti = false;
+    for (var i = 0; i < bytes.length; i++) {
+      var b = bytes[i];
+      if (b === 0) { bitti = true; continue; }
+      if (bitti && b !== 0) return iyi / bytes.length * 0.5;
+      if ((b >= 32 && b < 127) || b >= 0xC0) iyi++;
+    }
+    return iyi / bytes.length;
+  }
+
+  /* Dosyayı kullanıcıya verir.
+   * Yayımlanmış Artifact sayfasında tarayıcı sekmesi indirmeyi engellediği için
+   * claude.use("downloads") üzerinden kaydetme istenir; yerel kopyada ve normal
+   * web sunucusunda klasik bağlantı yöntemi kullanılır.
+   * Hiçbir zaman reddetmez; sonucu {tamam, yontem, kod, mesaj} olarak döndürür. */
+  async function indir(adi, veri, tip) {
+    var blob = veri instanceof Blob ? veri : new Blob([veri], { type: tip || 'application/octet-stream' });
+
+    if (window.claude && typeof window.claude.use === 'function') {
+      try {
+        var kaydet = await window.claude.use('downloads');
+        if (kaydet) {
+          try {
+            await kaydet.save({ filename: adi, data: blob });
+            return { tamam: true, yontem: 'artifact' };
+          } catch (hata) {
+            return { tamam: false, yontem: 'artifact', kod: hata && hata.code,
+                     mesaj: indirmeHatasi(hata && hata.code, adi) };
+          }
+        }
+      } catch (e) { /* yetenek yok — klasik yönteme düş */ }
+    }
+
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = adi; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+    return { tamam: true, yontem: 'baglanti' };
+  }
+
+  function indirmeHatasi(kod, adi) {
+    if (kod === 'declined') return 'Kaydetme iptal edildi.';
+    if (kod === 'rate_limited') return 'Bir kaydetme isteği zaten açık; biraz bekleyip tekrar deneyin.';
+    if (kod === 'too_large') return 'Dosya 16 MB sınırını aşıyor.';
+    if (kod === 'rejected_extension' || kod === 'extension_not_enabled') {
+      return 'Bu bağlantı üzerinden "' + adi + '" gibi dosyalar kaydedilemiyor. ' +
+             'TV formatındaki çıktıyı almak için paneli bilgisayarınızda açın ' +
+             '(index.html) — orada indirme sınırsızdır.';
+    }
+    return 'Dosya kaydedilemedi.';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+    });
+  }
+
+  function id() { return 'k' + Math.random().toString(36).slice(2, 10); }
+
+  return { norm: norm, crc32: crc32, metneCevir: metneCevir, baytaCevir: baytaCevir,
+           metinSkoru: metinSkoru, indir: indir, esc: esc, id: id };
+})();
+
+/* ---- src/core/zip.js ---- */
+/* Bağımlılıksız ZIP okuma/yazma (STORE + DEFLATE).
+ * Sıkıştırma için tarayıcının CompressionStream('deflate-raw') API'si kullanılır. */
+var TK = window.TK = window.TK || {};
+
+TK.zip = (function () {
+  function u16(d, o) { return d.getUint16(o, true); }
+  function u32(d, o) { return d.getUint32(o, true); }
+
+  async function inflateRaw(bytes) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('Tarayıcı deflate açmayı desteklemiyor');
+    var ds = new DecompressionStream('deflate-raw');
+    var buf = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+
+  async function deflateRaw(bytes) {
+    if (typeof CompressionStream === 'undefined') return null;
+    var cs = new CompressionStream('deflate-raw');
+    var buf = await new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+
+  /* -> [{ad, veri:Uint8Array}] */
+  async function oku(arrayBuffer) {
+    var u8 = new Uint8Array(arrayBuffer), d = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var eocd = -1;
+    for (var i = u8.length - 22; i >= 0 && i >= u8.length - 65558; i--) {
+      if (u32(d, i) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('ZIP arşivi değil (EOCD bulunamadı)');
+    var adet = u16(d, eocd + 10), off = u32(d, eocd + 16), dosyalar = [];
+    for (var n = 0; n < adet; n++) {
+      if (u32(d, off) !== 0x02014b50) throw new Error('ZIP merkezi dizini bozuk');
+      var yontem = u16(d, off + 10), boyutC = u32(d, off + 20), boyutU = u32(d, off + 24);
+      var adLen = u16(d, off + 28), ekLen = u16(d, off + 30), yorumLen = u16(d, off + 32);
+      var yerelOff = u32(d, off + 42);
+      var ad = TK.util.metneCevir(u8.subarray(off + 46, off + 46 + adLen), 'utf-8');
+      var lAdLen = u16(d, yerelOff + 26), lEkLen = u16(d, yerelOff + 28);
+      var veriBas = yerelOff + 30 + lAdLen + lEkLen;
+      var ham = u8.subarray(veriBas, veriBas + boyutC);
+      dosyalar.push({ ad: ad, yontem: yontem, ham: ham, boyutU: boyutU });
+      off += 46 + adLen + ekLen + yorumLen;
+    }
+    for (var j = 0; j < dosyalar.length; j++) {
+      var f = dosyalar[j];
+      f.veri = f.yontem === 0 ? f.ham.slice() : await inflateRaw(f.ham);
+      delete f.ham;
+    }
+    return dosyalar;
+  }
+
+  /* dosyalar: [{ad, veri:Uint8Array}] -> Blob */
+  async function yaz(dosyalar, sikistir) {
+    var parcalar = [], merkez = [], offset = 0, enc = new TextEncoder();
+    for (var i = 0; i < dosyalar.length; i++) {
+      var f = dosyalar[i], adB = enc.encode(f.ad), veri = f.veri;
+      var crc = TK.util.crc32(veri), yontem = 0, govde = veri;
+      if (sikistir !== false) {
+        var def = await deflateRaw(veri);
+        if (def && def.length < veri.length) { govde = def; yontem = 8; }
+      }
+      var yerel = new Uint8Array(30 + adB.length);
+      var dv = new DataView(yerel.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0, true);
+      dv.setUint16(8, yontem, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
+      dv.setUint32(14, crc, true); dv.setUint32(18, govde.length, true);
+      dv.setUint32(22, veri.length, true); dv.setUint16(26, adB.length, true); dv.setUint16(28, 0, true);
+      yerel.set(adB, 30);
+      parcalar.push(yerel, govde);
+
+      var c = new Uint8Array(46 + adB.length), cv = new DataView(c.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0, true); cv.setUint16(10, yontem, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, govde.length, true);
+      cv.setUint32(24, veri.length, true); cv.setUint16(28, adB.length, true);
+      cv.setUint32(42, offset, true); c.set(adB, 46);
+      merkez.push(c);
+      offset += yerel.length + govde.length;
+    }
+    var merkezBoyut = merkez.reduce(function (a, b) { return a + b.length; }, 0);
+    var son = new Uint8Array(22), sv = new DataView(son.buffer);
+    sv.setUint32(0, 0x06054b50, true);
+    sv.setUint16(8, dosyalar.length, true); sv.setUint16(10, dosyalar.length, true);
+    sv.setUint32(12, merkezBoyut, true); sv.setUint32(16, offset, true);
+    return new Blob(parcalar.concat(merkez, [son]), { type: 'application/zip' });
+  }
+
+  function zipMi(u8) {
+    return u8.length > 4 && u8[0] === 0x50 && u8[1] === 0x4B && (u8[2] === 3 || u8[2] === 5 || u8[2] === 7);
+  }
+
+  return { oku: oku, yaz: yaz, zipMi: zipMi, inflateRaw: inflateRaw };
+})();
+
+/* ---- src/core/binary.js ---- */
+/* İkili (binary) kanal listesi motoru.
+ *
+ * Çoğu TV kanal listesini "sabit boyutlu kayıtlardan oluşan bir tablo" olarak
+ * saklar. Bu modül:
+ *   analiz()       -> dosyadan kayıt boyutunu ve isim alanının yerini otomatik çıkarır
+ *   kayitlariOku() -> kayıtları okur (isim + numara)
+ *   yenidenYaz()   -> kayıtları yeni sıraya göre yeniden dizer / numara alanını günceller
+ *
+ * Böylece formatın tamamını çözmeye gerek kalmadan, TV'nin kendi ürettiği
+ * dosyanın yalnızca sıralaması değiştirilmiş olur; diğer tüm baytlar korunur.
+ */
+var TK = window.TK = window.TK || {};
+
+TK.binary = (function () {
+  var MIN_KAYIT = 24, MAX_KAYIT = 4096;
+
+  function yazdirilabilir(b) { return (b >= 32 && b < 127) || b >= 0xC0; }
+
+  /* Dosyadaki metin bloklarının başlangıç adreslerini bulur. */
+  function metinAdresleri(u8, utf16) {
+    var adres = [], i = 0, n = u8.length;
+    while (i < n) {
+      var bas = i, uzun = 0;
+      if (utf16) {
+        while (i + 1 < n && yazdirilabilir(u8[i]) && u8[i + 1] === 0) { i += 2; uzun++; }
+      } else {
+        while (i < n && yazdirilabilir(u8[i])) { i++; uzun++; }
+      }
+      if (uzun >= 3) adres.push(bas);
+      if (i === bas) i += (utf16 ? 2 : 1);
+    }
+    return adres;
+  }
+
+  /* Ardışık adres farklarının en sık tekrar edeni = muhtemel kayıt boyutu. */
+  function baskinFark(adresler) {
+    var say = {};
+    for (var i = 1; i < adresler.length; i++) {
+      var f = adresler[i] - adresler[i - 1];
+      if (f >= MIN_KAYIT && f <= MAX_KAYIT) say[f] = (say[f] || 0) + 1;
+    }
+    var en = 0, enSay = 0;
+    Object.keys(say).forEach(function (k) { if (say[k] > enSay) { enSay = say[k]; en = +k; } });
+    return { boyut: en, tekrar: enSay };
+  }
+
+  function bolenler(d) {
+    var out = [];
+    for (var b = MIN_KAYIT; b <= d; b++) if (d % b === 0) out.push(b);
+    for (var k = 2; k <= 4; k++) if (d * k <= MAX_KAYIT) out.push(d * k);
+    return out;
+  }
+
+  /* Bir aday kayıt boyutu için başlık/isim adresi ve "dolu kayıt" oranını ölçer.
+   * İsim adresleri, dosya başındaki imza gibi tek tük yabancı metinler yüzünden
+   * kaymasın diye baskın kalıntı sınıfı (a mod boyut) üzerinden hesaplanır. */
+  function adayOlc(u8, adresler, boyut, utf16) {
+    var kalinti = {};
+    adresler.forEach(function (a) { var r = a % boyut; kalinti[r] = (kalinti[r] || 0) + 1; });
+    var r = 0, enSay = 0;
+    Object.keys(kalinti).forEach(function (k) { if (kalinti[k] > enSay) { enSay = kalinti[k]; r = +k; } });
+
+    var baslik = u8.length % boyut;
+    if (baslik > r) baslik = 0;
+    var adAdres = ((r - baslik) % boyut + boyut) % boyut;
+    var adet = Math.floor((u8.length - baslik) / boyut);
+    if (adet < 2) return null;
+
+    var kume = {};
+    adresler.forEach(function (a) { kume[a] = 1; });
+    var dolu = 0;
+    for (var i = 0; i < adet; i++) if (kume[baslik + i * boyut + adAdres]) dolu++;
+    var hizali = enSay / adresler.length;
+    return {
+      kayitBoyutu: boyut, baslikBoyutu: baslik, adAdres: adAdres,
+      adBayt: Math.min(boyut - adAdres, utf16 ? 80 : 48),
+      adKodlama: utf16 ? 'utf-16le' : 'utf-8',
+      numAdres: 0, numBayt: 2, endian: 'le', crc: 'yok', siralama: 'kayit',
+      kayitSayisi: adet, doluKayit: dolu,
+      guven: Math.round(Math.min(dolu / adet, hizali) * 100)
+    };
+  }
+
+  /* Kayıtlar arasında 1,2,3... diye artan alanı arar: kanal numarası alanı. */
+  function numaraAlaniBul(u8, pr) {
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var adet = Math.min(pr.kayitSayisi, 40);
+    if (adet < 4) return null;
+    var enIyi = null;
+    [1, 2, 4].forEach(function (bayt) {
+      ['le', 'be'].forEach(function (endian) {
+        if (bayt === 1 && endian === 'be') return;
+        for (var off = 0; off + bayt <= pr.kayitBoyutu; off++) {
+          if (off < pr.adAdres + 4 && off + bayt > pr.adAdres) continue;
+          var art = 0, onceki = null, gecerli = true;
+          for (var i = 0; i < adet; i++) {
+            var v = sayiOku(dv, pr.baslikBoyutu + i * pr.kayitBoyutu + off, bayt, endian);
+            if (bayt === 1 && v > 250) { gecerli = false; break; }
+            if (onceki !== null && v === onceki + 1) art++;
+            onceki = v;
+          }
+          if (!gecerli) continue;
+          var skor = art / (adet - 1);
+          if (skor > 0.8 && (!enIyi || skor > enIyi.skor)) {
+            enIyi = { numAdres: off, numBayt: bayt, endian: endian, skor: skor };
+          }
+        }
+      });
+    });
+    return enIyi;
+  }
+
+  /* Dosyayı analiz eder; profil adaylarını güven skoruyla döndürür. */
+  function analiz(u8) {
+    var adaylar = [];
+    [false, true].forEach(function (utf16) {
+      var adres = metinAdresleri(u8, utf16);
+      if (adres.length < 4) return;
+      var bd = baskinFark(adres);
+      if (!bd.boyut) return;
+      var gorulen = {};
+      bolenler(bd.boyut).forEach(function (b) {
+        if (gorulen[b]) return;
+        gorulen[b] = 1;
+        var a = adayOlc(u8, adres, b, utf16);
+        if (a && a.guven >= 40) adaylar.push(a);
+      });
+    });
+    /* Güven eşit ise küçük kayıt boyutu tercih edilir (fazladan boşluk taşımaz). */
+    adaylar.sort(function (a, b) {
+      return (b.guven - a.guven) || (a.kayitBoyutu - b.kayitBoyutu);
+    });
+    adaylar = adaylar.slice(0, 6);
+    adaylar.forEach(function (a) {
+      var n = numaraAlaniBul(u8, a);
+      if (n) { a.numAdres = n.numAdres; a.numBayt = n.numBayt; a.endian = n.endian;
+               a.numaraAlaniBulundu = true; }
+    });
+    return adaylar;
+  }
+
+  function temizle(s) {
+    var out = '';
+    for (var i = 0; i < s.length; i++) if (s.charCodeAt(i) >= 32) out += s[i];
+    return out.trim();
+  }
+
+  function adOku(u8, off, uzunluk, kodlama) {
+    if (off >= u8.length) return '';
+    var dilim = u8.subarray(off, off + Math.min(uzunluk, u8.length - off));
+    var kes = dilim.length;
+    if (kodlama === 'utf-16le' || kodlama === 'utf-16be') {
+      for (var i = 0; i + 1 < dilim.length; i += 2) {
+        if (dilim[i] === 0 && dilim[i + 1] === 0) { kes = i; break; }
+      }
+    } else {
+      for (var j = 0; j < dilim.length; j++) if (dilim[j] === 0) { kes = j; break; }
+    }
+    return temizle(TK.util.metneCevir(dilim.subarray(0, kes), kodlama));
+  }
+
+  function sayiOku(dv, off, bayt, endian) {
+    var le = endian !== 'be';
+    if (off < 0 || off + bayt > dv.byteLength) return 0;
+    if (bayt === 1) return dv.getUint8(off);
+    if (bayt === 2) return dv.getUint16(off, le);
+    if (bayt === 4) return dv.getUint32(off, le);
+    return 0;
+  }
+
+  function sayiYaz(dv, off, bayt, endian, deger) {
+    var le = endian !== 'be';
+    if (off < 0 || off + bayt > dv.byteLength) return;
+    if (bayt === 1) dv.setUint8(off, deger & 0xFF);
+    else if (bayt === 2) dv.setUint16(off, deger & 0xFFFF, le);
+    else if (bayt === 4) dv.setUint32(off, deger >>> 0, le);
+  }
+
+  function kayitlariOku(u8, profil) {
+    var pr = profil, out = [];
+    if (!pr || !pr.kayitBoyutu) return out;
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var adet = Math.floor((u8.length - pr.baslikBoyutu) / pr.kayitBoyutu);
+    for (var i = 0; i < adet; i++) {
+      var off = pr.baslikBoyutu + i * pr.kayitBoyutu;
+      var ad = adOku(u8, off + pr.adAdres, pr.adBayt || 48, pr.adKodlama);
+      var bos = !ad || !/[A-Za-z0-9ÇĞİÖŞÜçğıöşü]/.test(ad);
+      out.push({
+        indeks: i, adres: off,
+        ad: bos ? ('(boş kayıt ' + (i + 1) + ')') : ad,
+        num: pr.numBayt ? sayiOku(dv, off + pr.numAdres, pr.numBayt, pr.endian) : i + 1,
+        bos: bos
+      });
+    }
+    return out;
+  }
+
+  /* yeniSira: eski kayıt indekslerinin yeni sıradaki dizilişi. */
+  function yenidenYaz(u8, profil, yeniSira, secenek) {
+    secenek = secenek || {};
+    var pr = profil;
+    var cikti = u8.slice();
+    var dv = new DataView(cikti.buffer);
+    var adet = Math.floor((u8.length - pr.baslikBoyutu) / pr.kayitBoyutu);
+    var baslangic = secenek.baslangic || 1;
+
+    if (pr.siralama === 'kayit' || pr.siralama === 'ikisi') {
+      for (var y = 0; y < yeniSira.length && y < adet; y++) {
+        var eski = yeniSira[y];
+        var kaynak = u8.subarray(pr.baslikBoyutu + eski * pr.kayitBoyutu,
+                                 pr.baslikBoyutu + (eski + 1) * pr.kayitBoyutu);
+        cikti.set(kaynak, pr.baslikBoyutu + y * pr.kayitBoyutu);
+      }
+    }
+    if ((pr.siralama === 'numara' || pr.siralama === 'ikisi') && pr.numBayt) {
+      if (pr.siralama === 'numara') {
+        /* Kayıtlar yerinde kalır, sadece numara alanı yeni sıraya göre yazılır. */
+        for (var i = 0; i < yeniSira.length; i++) {
+          sayiYaz(dv, pr.baslikBoyutu + yeniSira[i] * pr.kayitBoyutu + pr.numAdres,
+                  pr.numBayt, pr.endian, baslangic + i);
+        }
+      } else {
+        for (var k = 0; k < yeniSira.length && k < adet; k++) {
+          sayiYaz(dv, pr.baslikBoyutu + k * pr.kayitBoyutu + pr.numAdres,
+                  pr.numBayt, pr.endian, baslangic + k);
+        }
+      }
+    }
+    if (secenek.adlar) {
+      for (var a = 0; a < yeniSira.length && a < adet; a++) {
+        var yeniAd = secenek.adlar[a];
+        if (yeniAd == null) continue;
+        cikti.set(TK.util.baytaCevir(yeniAd, pr.adKodlama, pr.adBayt || 48),
+                  pr.baslikBoyutu + a * pr.kayitBoyutu + pr.adAdres);
+      }
+    }
+    if (pr.crc === 'crc32-son4' && cikti.length > 4) {
+      new DataView(cikti.buffer).setUint32(cikti.length - 4,
+        TK.util.crc32(cikti.subarray(0, cikti.length - 4)), true);
+    }
+    return cikti;
+  }
+
+  return { analiz: analiz, kayitlariOku: kayitlariOku, yenidenYaz: yenidenYaz,
+           adOku: adOku, metinAdresleri: metinAdresleri };
+})();
+
+/* ---- src/core/xml.js ---- */
+/* Genel XML kanal listesi motoru.
+ *
+ * LG (.TLL), Sony (sdb.xml) ve Philips (ChannelMap) dosyaları farklı etiket
+ * adları kullansa da yapıları aynıdır: tekrar eden bir "kanal" düğümü, içinde
+ * isim ve sıra numarası alanları. Bu motor tekrar eden düğümü ve alanları
+ * sezgisel olarak bulur, sırayı ve numarayı yeniden yazar.
+ */
+var TK = window.TK = window.TK || {};
+
+TK.xml = (function () {
+  /* Alan adları üreticiden üreticiye değişir: chName, chNameBase64, ChannelName,
+   * Name, PresetNumber, prNum, major... Bu yüzden içerik eşleşmesi kullanılır. */
+  var AD_IPUCU  = /(name|isim|label|title|kanaladi)/i;
+  var NUM_IPUCU = /(major|number|num|preset|lcn|index|order|position)/i;
+
+  function base64Mi(s) {
+    return typeof s === 'string' && s.length > 3 && s.length % 4 === 0 &&
+           /^[A-Za-z0-9+/]+={0,2}$/.test(s);
+  }
+  function b64Coz(s) {
+    try {
+      var bin = atob(s), by = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i);
+      var t = TK.util.metneCevir(by, 'utf-8');
+      return /[A-Za-z0-9]/.test(t) ? t : null;
+    } catch (e) { return null; }
+  }
+  function b64Yap(s) {
+    var by = new TextEncoder().encode(s), bin = '';
+    for (var i = 0; i < by.length; i++) bin += String.fromCharCode(by[i]);
+    return btoa(bin);
+  }
+
+  /* Belgedeki en olası "kanal kaydı" etiketini bulur.
+   * Aday etiketler puana göre sıralanır; isim alanı barındıran ilk aday seçilir. */
+  function kanalDugumleri(doc) {
+    var sayac = {};
+    var hepsi = doc.getElementsByTagName('*');
+    for (var i = 0; i < hepsi.length; i++) sayac[hepsi[i].tagName] = (sayac[hepsi[i].tagName] || 0) + 1;
+
+    var adaylar = Object.keys(sayac).filter(function (t) { return sayac[t] >= 3; })
+      .map(function (tag) {
+        var puan = sayac[tag];
+        if (/channel|service|program|kanal|preset/i.test(tag)) puan *= 3;
+        return { tag: tag, puan: puan, adet: sayac[tag] };
+      })
+      .sort(function (a, b) { return b.puan - a.puan; });
+
+    for (var j = 0; j < adaylar.length; j++) {
+      var dugumler = Array.prototype.slice.call(doc.getElementsByTagName(adaylar[j].tag));
+      if (alanBul(dugumler[0], AD_IPUCU)) return { tag: adaylar[j].tag, dugumler: dugumler };
+    }
+    return null;
+  }
+
+  /* Bir düğümde ipucuna uyan alanı (öznitelik veya alt eleman) bulur. */
+  function alanBul(dugum, ipucu) {
+    if (!dugum) return null;
+    for (var i = 0; i < dugum.attributes.length; i++) {
+      if (ipucu.test(dugum.attributes[i].name)) {
+        return { tur: 'oznitelik', ad: dugum.attributes[i].name };
+      }
+    }
+    var cocuk = dugum.children;
+    for (var j = 0; j < cocuk.length; j++) {
+      if (ipucu.test(cocuk[j].tagName)) return { tur: 'eleman', ad: cocuk[j].tagName };
+      for (var k = 0; k < cocuk[j].attributes.length; k++) {
+        if (ipucu.test(cocuk[j].attributes[k].name)) {
+          return { tur: 'ic-oznitelik', yol: cocuk[j].tagName, ad: cocuk[j].attributes[k].name };
+        }
+      }
+    }
+    return null;
+  }
+
+  function alanOku(dugum, alan) {
+    if (!alan) return null;
+    if (alan.tur === 'oznitelik') return dugum.getAttribute(alan.ad);
+    if (alan.tur === 'eleman') {
+      var e = dugum.getElementsByTagName(alan.ad)[0];
+      return e ? e.textContent : null;
+    }
+    var p = dugum.getElementsByTagName(alan.yol)[0];
+    return p ? p.getAttribute(alan.ad) : null;
+  }
+
+  function alanYaz(dugum, alan, deger) {
+    if (!alan) return;
+    if (alan.tur === 'oznitelik') dugum.setAttribute(alan.ad, deger);
+    else if (alan.tur === 'eleman') {
+      var e = dugum.getElementsByTagName(alan.ad)[0];
+      if (e) e.textContent = deger;
+    } else {
+      var p = dugum.getElementsByTagName(alan.yol)[0];
+      if (p) p.setAttribute(alan.ad, deger);
+    }
+  }
+
+  function coz(metin) {
+    var doc = new DOMParser().parseFromString(metin, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('XML çözümlenemedi');
+    var k = kanalDugumleri(doc);
+    if (!k || !k.dugumler.length) throw new Error('XML içinde kanal düğümü bulunamadı');
+    var ornek = k.dugumler[0];
+    var adAlani = alanBul(ornek, AD_IPUCU);
+    var numAlani = alanBul(ornek, NUM_IPUCU);
+    if (!adAlani) throw new Error('Kanal adı alanı bulunamadı');
+    var b64 = base64Mi(alanOku(ornek, adAlani) || '') && !!b64Coz(alanOku(ornek, adAlani));
+    var kanallar = k.dugumler.map(function (d, i) {
+      var ham = alanOku(d, adAlani) || '';
+      var ad = b64 ? (b64Coz(ham) || ham) : ham;
+      var num = numAlani ? parseInt(alanOku(d, numAlani), 10) : i + 1;
+      return { id: TK.util.id(), ad: ad, num: isNaN(num) ? i + 1 : num, kaynakIndeks: i, tur: 'tv' };
+    });
+    return { doc: doc, dugumler: k.dugumler, etiket: k.tag, adAlani: adAlani,
+             numAlani: numAlani, base64: b64, kanallar: kanallar };
+  }
+
+  /* yeniSira: kaynak indekslerin yeni sırası -> XML metni */
+  function yenidenYaz(cozum, yeniSira, secenek) {
+    secenek = secenek || {};
+    var baslangic = secenek.baslangic || 1;
+    var adlar = secenek.adlar || null;
+    var dugumler = cozum.dugumler;
+    var ebeveyn = dugumler[0].parentNode;
+    /* Sıra: düğümleri yeni sıraya göre ebeveyne yeniden ekle. */
+    yeniSira.forEach(function (eski, yeni) {
+      var d = dugumler[eski];
+      ebeveyn.appendChild(d);
+      if (cozum.numAlani) alanYaz(d, cozum.numAlani, String(baslangic + yeni));
+      if (adlar && adlar[yeni] != null) {
+        alanYaz(d, cozum.adAlani, cozum.base64 ? b64Yap(adlar[yeni]) : adlar[yeni]);
+      }
+    });
+    return new XMLSerializer().serializeToString(cozum.doc);
+  }
+
+  return { coz: coz, yenidenYaz: yenidenYaz, base64Mi: base64Mi };
+})();
+
+/* ---- src/core/text.js ---- */
+/* Metin tabanlı içe/dışa aktarım: CSV, M3U, JSON, Enigma2. */
+var TK = window.TK = window.TK || {};
+
+TK.text = (function () {
+
+  /* ------------------------------------------------------------------ CSV */
+  function csvSatirlari(metin) {
+    var satirlar = [], alan = '', satir = [], tirnak = false;
+    for (var i = 0; i < metin.length; i++) {
+      var c = metin[i];
+      if (tirnak) {
+        if (c === '"') { if (metin[i + 1] === '"') { alan += '"'; i++; } else tirnak = false; }
+        else alan += c;
+      } else if (c === '"') tirnak = true;
+      else if (c === ',' || c === ';' || c === '\t') { satir.push(alan); alan = ''; }
+      else if (c === '\n') { satir.push(alan); satirlar.push(satir); satir = []; alan = ''; }
+      else if (c !== '\r') alan += c;
+    }
+    if (alan.length || satir.length) { satir.push(alan); satirlar.push(satir); }
+    return satirlar.filter(function (s) { return s.some(function (x) { return x.trim(); }); });
+  }
+
+  function csvOku(metin) {
+    var satirlar = csvSatirlari(metin);
+    if (!satirlar.length) return [];
+    var basliklar = satirlar[0].map(function (h) { return TK.util.norm(h); });
+    var numIdx = basliklar.findIndex(function (h) { return /^(no|numara|num|sira|kanalno)$/.test(h); });
+    var adIdx  = basliklar.findIndex(function (h) { return /^(ad|isim|kanal|kanaladi|name)$/.test(h); });
+    var grupIdx = basliklar.findIndex(function (h) { return /^(grup|kategori|group)$/.test(h); });
+    var baslangic = 1;
+    if (adIdx < 0) { adIdx = satirlar[0].length > 1 ? 1 : 0; numIdx = satirlar[0].length > 1 ? 0 : -1; baslangic = 0; }
+    return satirlar.slice(baslangic).map(function (s, i) {
+      return {
+        id: TK.util.id(),
+        num: numIdx >= 0 ? (parseInt(s[numIdx], 10) || i + 1) : i + 1,
+        ad: (s[adIdx] || '').trim(),
+        grup: grupIdx >= 0 ? (s[grupIdx] || '').trim() : '',
+        tur: 'tv', kaynakIndeks: i
+      };
+    }).filter(function (k) { return k.ad; });
+  }
+
+  function csvYaz(kanallar) {
+    var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var satirlar = [['No', 'Kanal Adı', 'Grup', 'Tür', 'Favori'].map(q).join(';')];
+    kanallar.forEach(function (k, i) {
+      satirlar.push([i + 1, k.ad, k.grup || '', k.tur || 'tv', k.favori ? 'E' : ''].map(q).join(';'));
+    });
+    return '﻿' + satirlar.join('\r\n') + '\r\n';
+  }
+
+  /* ------------------------------------------------------------------ M3U */
+  function m3uOku(metin) {
+    var out = [], satirlar = metin.split(/\r?\n/), ad = null, grup = '';
+    satirlar.forEach(function (s) {
+      if (/^#EXTINF/i.test(s)) {
+        var g = s.match(/group-title="([^"]*)"/i);
+        grup = g ? g[1] : '';
+        ad = s.split(',').slice(1).join(',').trim();
+      } else if (s.trim() && s[0] !== '#') {
+        out.push({ id: TK.util.id(), ad: ad || s.trim(), grup: grup, url: s.trim(),
+                   num: out.length + 1, tur: 'tv', kaynakIndeks: out.length });
+        ad = null; grup = '';
+      }
+    });
+    return out;
+  }
+
+  function m3uYaz(kanallar) {
+    var s = ['#EXTM3U'];
+    kanallar.forEach(function (k, i) {
+      s.push('#EXTINF:-1 tvg-chno="' + (i + 1) + '" group-title="' + (k.grup || 'Genel') + '",' + k.ad);
+      s.push(k.url || ('# ' + k.ad));
+    });
+    return s.join('\n') + '\n';
+  }
+
+  /* ----------------------------------------------------------------- JSON */
+  function jsonYaz(proje) { return JSON.stringify(proje, null, 2); }
+
+  /* -------------------------------------------------------------- Enigma2 */
+  function enigma2Yaz(kanallar, ad) {
+    var basi = '#NAME ' + (ad || 'Türksat Kanal Listesi') + '\n';
+    var govde = kanallar.map(function (k) {
+      var sid = (k.sid || 0).toString(16).toUpperCase();
+      var tsid = (k.tsid || 0).toString(16).toUpperCase();
+      var onid = (k.onid || 0).toString(16).toUpperCase();
+      return '#SERVICE 1:0:1:' + sid + ':' + tsid + ':' + onid + ':C00000:0:0:0:\n' +
+             '#DESCRIPTION ' + k.ad;
+    }).join('\n');
+    return basi + govde + '\n';
+  }
+
+  /* --------------------------------------------- Türksat şablonuna göre sırala */
+  /* kural: 'sonaEkle' | 'basaEkle' | 'gizle' */
+  function sablonaGoreSirala(kanallar, kural) {
+    var sablon = TK.turksatDuzSablon();
+    var harita = {};
+    sablon.forEach(function (s) {
+      var a = TK.util.norm(s.ad);
+      if (!(a in harita)) harita[a] = s;
+    });
+    var eslesen = [], eslesmeyen = [];
+    kanallar.forEach(function (k) {
+      var s = harita[TK.util.norm(k.ad)];
+      if (s) { k.grup = k.grup || s.grup; eslesen.push({ k: k, sira: s.sira }); }
+      else eslesmeyen.push(k);
+    });
+    eslesen.sort(function (a, b) { return a.sira - b.sira; });
+    var sirali = eslesen.map(function (e) { return e.k; });
+    if (kural === 'basaEkle') sirali = eslesmeyen.concat(sirali);
+    else if (kural !== 'gizle') sirali = sirali.concat(eslesmeyen);
+    return { kanallar: sirali, eslesenAdet: eslesen.length, disarida: eslesmeyen.length };
+  }
+
+  return { csvOku: csvOku, csvYaz: csvYaz, m3uOku: m3uOku, m3uYaz: m3uYaz,
+           jsonYaz: jsonYaz, enigma2Yaz: enigma2Yaz, sablonaGoreSirala: sablonaGoreSirala };
+})();
+
+/* ---- src/data/formats.js ---- */
+/* Kanal listesi format aileleri.
+ *
+ * capability:
+ *   "generate"  -> dosya sıfırdan üretilebilir (metin/XML tabanlı formatlar)
+ *   "template"  -> TV'nin kendi USB'ye yazdığı orijinal dosya gereklidir;
+ *                  araç dosyanın içindeki sıra/numara alanlarını yeniden yazar
+ *   "manual"    -> cihaz USB dışa aktarım desteklemiyor, CSV/rehber üretilir
+ */
+var TK = window.TK = window.TK || {};
+TK.FORMATS = {
+  'samsung-scm': {
+    ad: 'Samsung .scm (Clone dosyası)',
+    capability: 'template',
+    uzanti: '.scm',
+    dosyaAdi: 'Channel_list.scm',
+    aciklama: 'C/D/E/F/H/J serisi. USB kökünde oluşan .scm dosyası aslında bir ZIP arşividir; ' +
+      'içindeki map-SateD / map-AirD / map-CableD kayıt tabloları yeniden sıralanır.',
+    usb: [
+      'USB belleği FAT32 olarak biçimlendirin.',
+      'TV: Menü > Yayın > Kanal Aktarımı (Channel Transfer) > TV\'den USB\'ye.',
+      'Oluşan Channel_list.scm dosyasını bu panele yükleyin.',
+      'Sıralamayı yapıp "Dışa Aktar" deyin, dosyayı aynı adla USB köküne geri kopyalayın.',
+      'TV: Kanal Aktarımı > USB\'den TV\'ye. TV yeniden başlar.'
+    ]
+  },
+  'samsung-clone': {
+    ad: 'Samsung Clone klasörü (.zip / CloneLst)',
+    capability: 'template',
+    uzanti: '.zip',
+    dosyaAdi: 'Clone.zip',
+    aciklama: 'K/M/N/Q/R/T/A/B/C (2016 ve sonrası Tizen) modelleri. USB\'de "Clone" klasörü ' +
+      'oluşur; içindeki kanal veritabanı yeniden sıralanır.',
+    usb: [
+      'USB belleği FAT32 olarak biçimlendirin ve TV\'ye takın.',
+      'TV: Ayarlar > Genel > Sistem Yöneticisi > Kurulum Verilerini Kopyala (Clone) > USB\'ye.',
+      'USB\'de oluşan Clone klasörünü klasörüyle birlikte panele yükleyin (klasör seçici).',
+      'Dışa aktarılan arşivi USB\'deki aynı klasörün üzerine yazın.',
+      'TV: Kurulum Verilerini Kopyala > USB\'den TV\'ye.'
+    ]
+  },
+  'lg-tll-xml': {
+    ad: 'LG webOS .TLL (XML tabanlı)',
+    capability: 'generate',
+    uzanti: '.TLL',
+    dosyaAdi: 'GlobalClone00001.TLL',
+    aciklama: 'webOS 3.0 ve sonrası. XML gövdeli TLL; kanal listesi tamamen yeniden yazılabilir.',
+    usb: [
+      'USB belleği FAT32 olarak biçimlendirin.',
+      'TV: Tüm Ayarlar > Kanallar > Kanal Kopyalama (Channel Tuning > Copy Channels) > TV\'den USB\'ye.',
+      'Oluşan GlobalClone00001.TLL dosyasını panele yükleyin.',
+      'Dışa aktarıp aynı dosya adıyla USB köküne yazın.',
+      'TV: Kanal Kopyalama > USB\'den TV\'ye.'
+    ]
+  },
+  'lg-tll-bin': {
+    ad: 'LG NetCast .TLL (ikili)',
+    capability: 'template',
+    uzanti: '.TLL',
+    dosyaAdi: 'xxDTV_CHANNEL.TLL',
+    aciklama: '2010-2014 NetCast modelleri. İkili TLL; orijinal dosya üzerinde yeniden sıralama yapılır.',
+    usb: [
+      'TV: Ayarlar > Kurulum > Kanal Kopyalama > TV\'den USB\'ye.',
+      'Oluşan .TLL dosyasını panele yükleyin, sıralayın, dışa aktarın.',
+      'Dosyayı USB köküne aynı adla geri yazıp TV\'de USB\'den TV\'ye yapın.'
+    ]
+  },
+  'philips-chanmap': {
+    ad: 'Philips ChannelMap (XML)',
+    capability: 'generate',
+    uzanti: '.xml',
+    dosyaAdi: 'ChannelMap_100/ChannelList/DVBS/channellib/DVBSystem.xml',
+    aciklama: 'ChannelMap_45 / _100 / _105 sürümleri. XML tabanlı, tam üretilebilir.',
+    usb: [
+      'USB belleği FAT32 biçimlendirin ve boş takın.',
+      'TV: Ayarlar > Tüm Ayarlar > Kanallar > Kanal Listesi Kopyala > USB\'ye kopyala.',
+      'USB\'de ChannelMap_1xx klasörü oluşur; klasörü panele yükleyin.',
+      'Dışa aktarılan klasörü USB köküne geri yazın.',
+      'TV: Kanal Listesi Kopyala > TV\'ye kopyala.'
+    ]
+  },
+  'sony-sdb-xml': {
+    ad: 'Sony sdb.xml',
+    capability: 'generate',
+    uzanti: '.xml',
+    dosyaAdi: 'sdb.xml',
+    aciklama: 'Sony (Android TV öncesi ve bazı Android modeller). XML tabanlı, tam üretilebilir.',
+    usb: [
+      'TV: Ayarlar > Kanal Ayarları > Kanal Listesi Aktarımı > USB\'ye.',
+      'USB\'deki sdb.xml dosyasını panele yükleyin.',
+      'Dışa aktarıp aynı yola geri yazın ve TV\'de içe aktarın.'
+    ]
+  },
+  'sony-chmgt-db': {
+    ad: 'Sony chmgt.db (SQLite)',
+    capability: 'template',
+    uzanti: '.db',
+    dosyaAdi: 'chmgt.db',
+    aciklama: 'Yeni Sony Android/Google TV modelleri. SQLite tabanlı; sıra alanı güncellenir.',
+    usb: [
+      'TV: Ayarlar > Kanallar ve Girişler > Kanal Kurulumu > Kanal Listesi Aktarımı.',
+      'chmgt.db dosyasını panele yükleyin, sıralayıp geri yazın.'
+    ]
+  },
+  'panasonic-svl': {
+    ad: 'Panasonic svl.bin',
+    capability: 'template',
+    uzanti: '.bin',
+    dosyaAdi: 'svl.bin',
+    aciklama: 'Panasonic Viera. İkili kayıt tablosu; kayıt boyutu profil ile çözülür.',
+    usb: [
+      'TV: Menü > Kurulum > Sistem Menüsü > Kanal Listesi Kopyalama > USB.',
+      'svl.bin dosyasını panele yükleyin, sıralayın, geri yazın.'
+    ]
+  },
+  'vestel-bin': {
+    ad: 'Vestel ailesi kanal listesi (.bin / .dat)',
+    capability: 'template',
+    uzanti: '.bin',
+    dosyaAdi: 'channel_list.bin',
+    aciklama: 'Vestel platformu: Vestel, Regal, Seg, Finlux, Techwood, Telefunken, Toshiba (TR), ' +
+      'Hitachi, JVC, Profilo, Sunny, Axen, Premier, Skytech, Woon, Dijitsu, Onvo, Next. ' +
+      'İkili kayıt tablosu; sabit kayıt boyutu profil/otomatik analiz ile çözülür.',
+    usb: [
+      'USB belleği FAT32 biçimlendirin.',
+      'TV: Menü > Kurulum > Kanal Listesi Yedekle / Kanal Listesini USB\'ye Aktar.',
+      'Oluşan dosyayı panele yükleyin (uzantı .bin, .dat veya uzantısız olabilir).',
+      'Dışa aktarılan dosyayı USB\'de aynı adla değiştirin.',
+      'TV: Kanal Listesini USB\'den Yükle. TV yeniden başlar.'
+    ]
+  },
+  'arcelik-bin': {
+    ad: 'Arçelik / Beko / Grundig kanal listesi',
+    capability: 'template',
+    uzanti: '.bin',
+    dosyaAdi: 'channel_list',
+    aciklama: 'Arçelik grubu Android/Linux modelleri. İkili kayıt tablosu.',
+    usb: [
+      'TV: Ayarlar > Kanal > Kanal Listesi Yedekleme > USB\'ye Yedekle.',
+      'Dosyayı panele yükleyin, sıralayın, USB\'ye geri yazıp TV\'den geri yükleyin.'
+    ]
+  },
+  'hisense-dat': {
+    ad: 'Hisense kanal listesi (.dat / .bin)',
+    capability: 'template',
+    uzanti: '.dat',
+    dosyaAdi: 'channel.dat',
+    aciklama: 'Hisense VIDAA modelleri. İkili kayıt tablosu, sonunda CRC bulunabilir.',
+    usb: [
+      'TV: Ayarlar > Kanal > Kanal Listesi İçe/Dışa Aktarma > USB\'ye Aktar.',
+      'Dosyayı panele yükleyin, sıralayın, geri yazın.'
+    ]
+  },
+  'tcl-db': {
+    ad: 'TCL kanal veritabanı',
+    capability: 'template',
+    uzanti: '.db',
+    dosyaAdi: 'DtvData / cloneCRC',
+    aciklama: 'TCL Android/Google TV. Klasör hâlinde dışa aktarılır, CRC dosyası yeniden hesaplanır.',
+    usb: [
+      'TV: Ayarlar > Kanal > Kanal Aktarımı > USB\'ye.',
+      'Oluşan klasörü panele yükleyin (klasör seçici), sıralayıp geri yazın.'
+    ]
+  },
+  'enigma2': {
+    ad: 'Enigma2 bouquet (Vu+, Zgemma, Octagon, OpenATV)',
+    capability: 'generate',
+    uzanti: '.tar',
+    dosyaAdi: 'userbouquet.turksat.tv',
+    aciklama: 'Linux uydu alıcıları. lamedb + userbouquet dosyaları tamamen üretilir.',
+    usb: [
+      'Dışa aktarılan dosyaları /etc/enigma2/ altına kopyalayın (FTP veya USB).',
+      'Menü > Bekleme > GUI Yeniden Başlat.'
+    ]
+  },
+  'receiver-generic': {
+    ad: 'Uydu alıcısı kanal listesi (Next, NextStar, Redline, Kaon, Botech vb.)',
+    capability: 'template',
+    uzanti: '.bin',
+    dosyaAdi: 'usersetting.bin / channel.dat',
+    aciklama: 'Türkiye\'de yaygın uydu alıcıları. İkili kayıt tablosu; kayıt boyutu otomatik analiz edilir.',
+    usb: [
+      'Alıcı menüsü: Kurulum > Yedekleme > Kanal Listesini USB\'ye Kaydet.',
+      'Dosyayı panele yükleyin, sıralayın, USB\'ye geri yazıp alıcıdan yükleyin.'
+    ]
+  },
+  'android-csv': {
+    ad: 'Android/Google TV (CSV + kurulum rehberi)',
+    capability: 'manual',
+    uzanti: '.csv',
+    dosyaAdi: 'kanal_sirasi.csv',
+    aciklama: 'Xiaomi, Nokia, realme, TCL Google TV gibi cihazlarda üretici USB kanal aktarımı ' +
+      'sunmuyorsa sıralama CSV olarak alınır ve TV\'de elle uygulanır.',
+    usb: [
+      'CSV dosyasını yazdırın veya telefonunuzda açın.',
+      'TV: Kanallar > Kanal Düzenle > Taşı ile listeyi CSV sırasına getirin.'
+    ]
+  },
+  'csv': { ad: 'CSV (genel)', capability: 'generate', uzanti: '.csv', dosyaAdi: 'kanallar.csv',
+    aciklama: 'Excel/LibreOffice ile açılabilen genel tablo.', usb: [] },
+  'm3u': { ad: 'M3U çalma listesi', capability: 'generate', uzanti: '.m3u', dosyaAdi: 'kanallar.m3u',
+    aciklama: 'IPTV oynatıcılar ve medya oynatıcılar için.', usb: [] },
+  'json': { ad: 'JSON proje yedeği', capability: 'generate', uzanti: '.json', dosyaAdi: 'kanal-projesi.json',
+    aciklama: 'Bu panelin kendi yedek formatı.', usb: [] }
+};
+
+/* ---- src/data/brands.js ---- */
+/* Türkiye pazarında satılan TV markaları ve model serileri.
+ *
+ * Model listeleri "seri" düzeyinde tutulur: her seri, o markanın model kodunda
+ * geçen kalıpla (regex) eşleşir. Böylece kullanıcı tam model kodunu yazdığında
+ * (ör. UE55TU8500, 55NANO796NE, TX-55JZ1500) doğru format profili bulunur.
+ * Seri bulunamazsa markanın varsayılan formatı kullanılır.
+ */
+var TK = window.TK = window.TK || {};
+
+/* p(): ikili format profili kısayolu.
+ * kayitBoyutu 0 => dosya yüklendiğinde otomatik analiz edilir. */
+function p(o) {
+  return Object.assign({
+    kayitBoyutu: 0, baslikBoyutu: 0, numAdres: 0, numBayt: 2, endian: 'le',
+    adAdres: 0, adBayt: 0, adKodlama: 'utf-16le', crc: 'yok', siralama: 'kayit'
+  }, o || {});
+}
+
+TK.MARKALAR = [
+  /* ------------------------------------------------------------------ Samsung */
+  { ad: 'Samsung', kategori: 'tv', format: 'samsung-clone', seriler: [
+    { ad: 'C serisi (2010)', yil: '2010', kalip: /^(UE|UN|LE|PS)\d{2}C/i, format: 'samsung-scm',
+      profil: p({ kayitBoyutu: 124, numAdres: 8, adAdres: 20, adBayt: 100 }) },
+    { ad: 'D serisi (2011)', yil: '2011', kalip: /^(UE|UN|PS)\d{2}D/i, format: 'samsung-scm',
+      profil: p({ kayitBoyutu: 168, numAdres: 8, adAdres: 24, adBayt: 100 }) },
+    { ad: 'E serisi (2012)', yil: '2012', kalip: /^(UE|UN|PS|ES)\d{2}E/i, format: 'samsung-scm',
+      profil: p({ kayitBoyutu: 292, numAdres: 8, adAdres: 36, adBayt: 200 }) },
+    { ad: 'F serisi (2013)', yil: '2013', kalip: /^(UE|UN|PS)\d{2}F/i, format: 'samsung-scm',
+      profil: p({ kayitBoyutu: 320, numAdres: 8, adAdres: 36, adBayt: 200 }) },
+    { ad: 'H / HU serisi (2014)', yil: '2014', kalip: /^(UE|UN)\d{2}H/i, format: 'samsung-scm',
+      profil: p({ kayitBoyutu: 448, numAdres: 8, adAdres: 44, adBayt: 200 }) },
+    { ad: 'J / JU / JS serisi (2015)', yil: '2015', kalip: /^(UE|UN)\d{2}J/i, format: 'samsung-scm',
+      profil: p({ kayitBoyutu: 476, numAdres: 8, adAdres: 44, adBayt: 200 }) },
+    { ad: 'K / KU / KS serisi (2016)', yil: '2016', kalip: /^(UE|QE|UN)\d{2}K/i, format: 'samsung-clone' },
+    { ad: 'M / MU / Q (2017)', yil: '2017', kalip: /^(UE|QE|UN)\d{2}(M|Q\d{1,2}F)/i, format: 'samsung-clone' },
+    { ad: 'N / NU / Q (2018)', yil: '2018', kalip: /^(UE|QE|UN)\d{2}(N|Q\d{1,2}FN)/i, format: 'samsung-clone' },
+    { ad: 'R / RU / Q (2019)', yil: '2019', kalip: /^(UE|QE|UN)\d{2}(R|Q\d{1,2}R)/i, format: 'samsung-clone' },
+    { ad: 'T / TU / Q (2020)', yil: '2020', kalip: /^(UE|QE|UN)\d{2}(T|Q\d{1,2}T)/i, format: 'samsung-clone' },
+    { ad: 'A / AU / QN (2021)', yil: '2021', kalip: /^(UE|QE|QN|UN)\d{2}(A|Q\d{1,2}A)/i, format: 'samsung-clone' },
+    { ad: 'B / BU / QN (2022)', yil: '2022', kalip: /^(UE|QE|QN|UN)\d{2}(B|Q\d{1,2}B)/i, format: 'samsung-clone' },
+    { ad: 'C / CU / QN (2023)', yil: '2023', kalip: /^(UE|QE|QN|UN)\d{2}(C|Q\d{1,2}C)/i, format: 'samsung-clone' },
+    { ad: 'D / DU / QN (2024)', yil: '2024', kalip: /^(UE|QE|QN|UN)\d{2}(D|Q\d{1,2}D)/i, format: 'samsung-clone' },
+    { ad: 'F / U / QN (2025)', yil: '2025', kalip: /^(UE|QE|QN|UN)\d{2}(F|U\d)/i, format: 'samsung-clone' }
+  ]},
+
+  /* ---------------------------------------------------------------------- LG */
+  { ad: 'LG', kategori: 'tv', format: 'lg-tll-xml', seriler: [
+    { ad: 'LE / LD / LX (2010)', yil: '2010', kalip: /\d{2}(LE|LD|LX|PK)\d/i, format: 'lg-tll-bin',
+      profil: p({ kayitBoyutu: 0, adKodlama: 'utf-8' }) },
+    { ad: 'LV / LW / PZ (2011)', yil: '2011', kalip: /\d{2}(LV|LW|PZ)\d/i, format: 'lg-tll-bin',
+      profil: p({ adKodlama: 'utf-8' }) },
+    { ad: 'LM / LS / PM (2012)', yil: '2012', kalip: /\d{2}(LM|LS|PM)\d/i, format: 'lg-tll-bin',
+      profil: p({ adKodlama: 'utf-8' }) },
+    { ad: 'LA / LN / PN (2013)', yil: '2013', kalip: /\d{2}(LA|LN|PN|PH)\d/i, format: 'lg-tll-bin',
+      profil: p({ adKodlama: 'utf-8' }) },
+    { ad: 'LB / UB (2014)', yil: '2014', kalip: /\d{2}(LB|UB)\d/i, format: 'lg-tll-bin',
+      profil: p({ adKodlama: 'utf-8' }) },
+    { ad: 'LF / UF / EG webOS 2.0 (2015)', yil: '2015', kalip: /\d{2}(LF|UF|EG)\d/i, format: 'lg-tll-xml' },
+    { ad: 'LH / UH / EG webOS 3.0 (2016)', yil: '2016', kalip: /\d{2}(LH|UH)\d/i, format: 'lg-tll-xml' },
+    { ad: 'LJ / UJ / SJ / OLED B7-W7 (2017)', yil: '2017', kalip: /\d{2}(LJ|UJ|SJ|E7|C7|B7|G7|W7)/i, format: 'lg-tll-xml' },
+    { ad: 'LK / UK / SK / OLED B8-W8 (2018)', yil: '2018', kalip: /\d{2}(LK|UK|SK|B8|C8|E8|G8|W8)/i, format: 'lg-tll-xml' },
+    { ad: 'LM / UM / SM NanoCell / OLED x9 (2019)', yil: '2019', kalip: /\d{2}(LM|UM|SM|B9|C9|E9|W9)/i, format: 'lg-tll-xml' },
+    { ad: 'UN / NANO / BX-GX (2020)', yil: '2020', kalip: /\d{2}(UN|NANO\d{2}\w?N|BX|CX|GX|WX|ZX)/i, format: 'lg-tll-xml' },
+    { ad: 'UP / NANO / A1-Z1 (2021)', yil: '2021', kalip: /\d{2}(UP|NANO\d{2}\w?P|A1|B1|C1|G1|Z1)/i, format: 'lg-tll-xml' },
+    { ad: 'UQ / NANO / A2-Z2 (2022)', yil: '2022', kalip: /\d{2}(UQ|NANO\d{2}\w?Q|A2|B2|C2|G2|Z2)/i, format: 'lg-tll-xml' },
+    { ad: 'UR / QNED / A3-Z3 (2023)', yil: '2023', kalip: /\d{2}(UR|QNED\d{2}\w?R|A3|B3|C3|G3|Z3)/i, format: 'lg-tll-xml' },
+    { ad: 'UT / QNED / B4-G4 (2024)', yil: '2024', kalip: /\d{2}(UT|QNED\d{2}\w?T|B4|C4|G4|M4)/i, format: 'lg-tll-xml' },
+    { ad: 'UA / QNED / B5-G5 (2025)', yil: '2025', kalip: /\d{2}(UA|QNED\d{2}\w?A|B5|C5|G5|M5)/i, format: 'lg-tll-xml' }
+  ]},
+
+  /* -------------------------------------------------------------------- Sony */
+  { ad: 'Sony', kategori: 'tv', format: 'sony-chmgt-db', seriler: [
+    { ad: 'Bravia W / EX / HX (2011-2014)', yil: '2011-2014', kalip: /^KDL-\d{2}(EX|HX|W\d{3})/i, format: 'sony-sdb-xml' },
+    { ad: 'Bravia W / X Android TV (2015-2017)', yil: '2015-2017', kalip: /^(KDL|KD)-\d{2}(W7|W8|X8|XD|XE|WD|WE)/i, format: 'sony-sdb-xml' },
+    { ad: 'Bravia XF / XG / XH (2018-2020)', yil: '2018-2020', kalip: /^KD-\d{2}(XF|XG|XH|AG|AF|AH|ZG)/i, format: 'sony-chmgt-db' },
+    { ad: 'Bravia X8x / A8x (2021-2022)', yil: '2021-2022', kalip: /^(XR|KD)-\d{2}(X7|X8|X9|A8|A9)/i, format: 'sony-chmgt-db' },
+    { ad: 'Bravia 3/5/7/8/9 (2023-2025)', yil: '2023-2025', kalip: /^(K|XR)-\d{2}(S|X|L|W)/i, format: 'sony-chmgt-db' }
+  ]},
+
+  /* ----------------------------------------------------------------- Philips */
+  { ad: 'Philips', kategori: 'tv', format: 'philips-chanmap', seriler: [
+    { ad: 'PFL (2011-2014)', yil: '2011-2014', kalip: /^\d{2}PFL/i, format: 'philips-chanmap',
+      surum: 'ChannelMap_45' },
+    { ad: 'PFS / PFT / PUS (2015-2017)', yil: '2015-2017', kalip: /^\d{2}(PFS|PFT|PUS|PUT)\d{4}\/(12|62)/i,
+      format: 'philips-chanmap', surum: 'ChannelMap_100' },
+    { ad: 'PUS / PUT / OLED (2018-2021)', yil: '2018-2021', kalip: /^\d{2}(PUS|PUT|OLED)\d{3}/i,
+      format: 'philips-chanmap', surum: 'ChannelMap_100' },
+    { ad: 'PUS / PML / OLED (2022-2025)', yil: '2022-2025', kalip: /^\d{2}(PUS|PML|OLED)\d{3}/i,
+      format: 'philips-chanmap', surum: 'ChannelMap_105' }
+  ]},
+
+  /* --------------------------------------------------------------- Panasonic */
+  { ad: 'Panasonic', kategori: 'tv', format: 'panasonic-svl', seriler: [
+    { ad: 'Viera (TX- serisi)', yil: '2012-2025', kalip: /^TX-/i, format: 'panasonic-svl',
+      profil: p({ kayitBoyutu: 0, adKodlama: 'utf-8' }) }
+  ]},
+
+  /* ---------------------------------------------------- Vestel platformu (TR) */
+  ...['Vestel','Regal','Seg','Finlux','Techwood','Telefunken','Toshiba','Hitachi','JVC',
+      'Profilo','Sunny','Axen','Premier','Skytech','Woon','Dijitsu','Onvo','Next',
+      'Navitech','Piranha','Yumatu','Awox','Thomson','Sharp','Kombassan','Altron']
+    .map(function (m) {
+      return { ad: m, kategori: 'tv', format: 'vestel-bin', notlar: 'Vestel platformu',
+        seriler: [
+          { ad: 'MB60 – MB95 kartlı modeller (2012-2018)', yil: '2012-2018', kalip: /(MB6|MB7|MB8|MB9)/i,
+            format: 'vestel-bin', profil: p({ adKodlama: 'utf-8' }) },
+          { ad: 'MB100 / MB130 / MB180 Android (2019-2022)', yil: '2019-2022', kalip: /(MB1[0-9]{2})/i,
+            format: 'vestel-bin', profil: p({ adKodlama: 'utf-8' }) },
+          { ad: 'Google TV / VIDAA modelleri (2023-2025)', yil: '2023-2025', kalip: /(GTV|MB2[0-9]{2})/i,
+            format: 'vestel-bin', profil: p({ adKodlama: 'utf-8' }) }
+        ]};
+    }),
+
+  /* ------------------------------------------------------------ Arçelik grubu */
+  ...['Arçelik','Beko','Grundig','Altus'].map(function (m) {
+    return { ad: m, kategori: 'tv', format: 'arcelik-bin', notlar: 'Arçelik platformu',
+      seriler: [
+        { ad: 'Linux tabanlı modeller (2014-2019)', yil: '2014-2019', kalip: /(B\d{2}L|A\d{2}L)/i,
+          format: 'arcelik-bin', profil: p({ adKodlama: 'utf-8' }) },
+        { ad: 'Android TV modelleri (2019-2022)', yil: '2019-2022', kalip: /(A\d{2}\s?(A|B)\s?\d{3})/i,
+          format: 'arcelik-bin', profil: p({ adKodlama: 'utf-8' }) },
+        { ad: 'Google TV modelleri (2023-2025)', yil: '2023-2025', kalip: /(GTV|Google)/i,
+          format: 'arcelik-bin', profil: p({ adKodlama: 'utf-8' }) }
+      ]};
+  }),
+
+  /* ----------------------------------------------------------------- Hisense */
+  { ad: 'Hisense', kategori: 'tv', format: 'hisense-dat', seriler: [
+    { ad: 'VIDAA U (2018-2021)', yil: '2018-2021', kalip: /(A\d{1,2}[A-Z]?|U\d[A-Z]?)/i, format: 'hisense-dat',
+      profil: p({ adKodlama: 'utf-8', crc: 'crc32-son4' }) },
+    { ad: 'VIDAA / Google TV (2022-2025)', yil: '2022-2025', kalip: /(E\d|U\d|A\d)/i, format: 'hisense-dat',
+      profil: p({ adKodlama: 'utf-8', crc: 'crc32-son4' }) }
+  ]},
+
+  /* --------------------------------------------------------------------- TCL */
+  { ad: 'TCL', kategori: 'tv', format: 'tcl-db', seriler: [
+    { ad: 'Android TV (P/C/S serisi)', yil: '2018-2022', kalip: /^\d{2}(P|C|S)\d/i, format: 'tcl-db' },
+    { ad: 'Google TV (C6/C7/C8/P7 vb.)', yil: '2023-2025', kalip: /^\d{2}(C\d|P\d|Q\d)/i, format: 'tcl-db' }
+  ]},
+
+  /* ------------------------------------------------------ Android/Google TV'ler */
+  ...['Xiaomi','Nokia','realme','Redmi','Metz','Loewe','Continental','Kivi','Setair']
+    .map(function (m) {
+      return { ad: m, kategori: 'tv', format: 'android-csv', notlar: 'Android/Google TV',
+        seriler: [ { ad: 'Android / Google TV', yil: '2019-2025', kalip: /.*/, format: 'android-csv' } ] };
+    }),
+
+  /* ------------------------------------------------------------- Uydu alıcıları */
+  { ad: 'Next / NextStar', kategori: 'alici', format: 'receiver-generic', seriler: [
+    { ad: 'HD / 4K alıcılar', yil: '2012-2025', kalip: /.*/, format: 'receiver-generic' } ]},
+  { ad: 'Redline', kategori: 'alici', format: 'receiver-generic', seriler: [
+    { ad: 'HD / 4K alıcılar', yil: '2012-2025', kalip: /.*/, format: 'receiver-generic' } ]},
+  { ad: 'Kaon', kategori: 'alici', format: 'receiver-generic', seriler: [
+    { ad: 'Türksat HD alıcılar', yil: '2012-2025', kalip: /.*/, format: 'receiver-generic' } ]},
+  { ad: 'Botech', kategori: 'alici', format: 'receiver-generic', seriler: [
+    { ad: 'HD / 4K alıcılar', yil: '2012-2025', kalip: /.*/, format: 'receiver-generic' } ]},
+  { ad: 'Goldmaster', kategori: 'alici', format: 'receiver-generic', seriler: [
+    { ad: 'HD alıcılar', yil: '2012-2025', kalip: /.*/, format: 'receiver-generic' } ]},
+  { ad: 'Vu+ / Zgemma / Octagon (Enigma2)', kategori: 'alici', format: 'enigma2', seriler: [
+    { ad: 'OpenATV / OpenPLi / VTi', yil: '2012-2025', kalip: /.*/, format: 'enigma2' } ]}
+];
+
+/* Marka + model metninden format ve profil çözer. */
+TK.modelCoz = function (markaAdi, modelMetni) {
+  var marka = TK.MARKALAR.find(function (m) { return m.ad === markaAdi; });
+  if (!marka) return null;
+  var model = (modelMetni || '').trim();
+  var seri = null;
+  if (model) {
+    seri = (marka.seriler || []).find(function (s) { return s.kalip && s.kalip.test(model); }) || null;
+  }
+  var format = (seri && seri.format) || marka.format;
+  return {
+    marka: marka.ad,
+    kategori: marka.kategori,
+    model: model,
+    seri: seri ? seri.ad : null,
+    seriBulundu: !!seri,
+    format: format,
+    surum: seri && seri.surum ? seri.surum : null,
+    profil: (seri && seri.profil) || p({}),
+    notlar: marka.notlar || null
+  };
+};
+
+TK.varsayilanProfil = p;
+
+/* ---- src/data/turksat.js ---- */
+/* Türksat 42°E sıralama şablonu.
+ *
+ * Buradaki liste teknik (frekans/SR) verisi değil, SIRALAMA ŞABLONUDUR:
+ * TV'nizden okunan gerçek kanal listesi bu isim sırasına göre otomatik dizilir.
+ * Şablonda olmayan kanallar, seçtiğiniz kurala göre listenin sonuna eklenir.
+ */
+var TK = window.TK = window.TK || {};
+
+TK.TURKSAT_GRUPLAR = [
+  { id: 'ulusal',    ad: 'Ulusal Kanallar',        renk: '#e11d48' },
+  { id: 'haber',     ad: 'Haber',                  renk: '#0ea5e9' },
+  { id: 'spor',      ad: 'Spor',                   renk: '#16a34a' },
+  { id: 'belgesel',  ad: 'Belgesel & Kültür',      renk: '#a855f7' },
+  { id: 'cocuk',     ad: 'Çocuk',                  renk: '#f59e0b' },
+  { id: 'muzik',     ad: 'Müzik',                  renk: '#ec4899' },
+  { id: 'dini',      ad: 'Dini Yayınlar',          renk: '#14b8a6' },
+  { id: 'sinema',    ad: 'Sinema & Dizi',          renk: '#6366f1' },
+  { id: 'yerel',     ad: 'Yerel & Bölgesel',       renk: '#78716c' },
+  { id: 'meclis',    ad: 'Kurumsal & Meclis',      renk: '#64748b' },
+  { id: 'alisveris', ad: 'Alışveriş',              renk: '#94a3b8' },
+  { id: 'yabanci',   ad: 'Yabancı & Diğer',        renk: '#475569' },
+  { id: 'radyo',     ad: 'Radyo',                  renk: '#0f766e' }
+];
+
+TK.TURKSAT_SABLON = {
+  ulusal: [
+    'TRT 1', 'TRT 1 HD', 'Kanal D', 'ATV', 'Show TV', 'Star TV', 'Fox TV', 'Now TV',
+    'TV8', 'TV8.5', 'Kanal 7', 'Beyaz TV', 'Teve2', 'DMAX', 'TLC',
+    'TRT 2', 'TRT 4K', 'TRT Avaz', 'TRT Türk', 'TRT Kurdi', 'TRT Arapça', 'TRT World',
+    'Show Max', 'Star Max', 'Kanal D Yerli', 'ATV Avrupa', 'TV 4', 'Fox Türkiye'
+  ],
+  haber: [
+    'TRT Haber', 'A Haber', 'NTV', 'CNN Türk', 'Habertürk', 'TGRT Haber', 'Halk TV',
+    'Sözcü TV', 'Tele1', 'Ulusal Kanal', 'KRT TV', 'TV100', '24 TV', 'Akit TV',
+    'Ekotürk', 'Bloomberg HT', 'A Para', 'TRT Spor Haber', 'Haber Global', 'Now Haber'
+  ],
+  spor: [
+    'TRT Spor', 'TRT Spor Yıldız', 'A Spor', 'Sports TV', 'TJK TV', 'S Sport',
+    'S Sport 2', 'Spor Smart', 'Tivibu Spor', 'Fenerbahçe TV', 'GS TV', 'Beşiktaş TV',
+    'Trabzonspor TV', 'Sport Klub'
+  ],
+  belgesel: [
+    'TRT Belgesel', 'TRT Kültür', 'National Geographic', 'Discovery Channel',
+    'Animal Planet', 'History', 'Da Vinci', 'Ülke TV', 'Semerkand TV', 'İz TV'
+  ],
+  cocuk: [
+    'TRT Çocuk', 'Minika Çocuk', 'Minika Go', 'Kanal 7 Avrupa Çocuk', 'Cartoon Network',
+    'Nickelodeon', 'Disney Channel', 'Yumurcak TV', 'Planet Çocuk', 'Bebe TV'
+  ],
+  muzik: [
+    'TRT Müzik', 'Kral TV', 'Kral Pop', 'Number One', 'Number One Türk', 'Power Türk',
+    'Power TV', 'Dream TV', 'Dream Türk', 'TV Melodi', 'Nihavent TV', 'Vatan TV'
+  ],
+  dini: [
+    'TRT Diyanet', 'Diyanet TV', 'Diyanet Kur\'an', 'Semerkand TV', 'Hilal TV',
+    'Mesaj TV', 'Rahmet TV', 'Kanal Hayat', 'Dost TV', 'Lalegül TV'
+  ],
+  sinema: [
+    'TRT Sinema', 'Sinema TV', 'Show Türk', 'Star Life', 'Kanal D Drama',
+    'Fox Movies', 'Dizi Smart', 'Movie Smart', 'Salon 1', 'Salon 2'
+  ],
+  yerel: [
+    'Kanal 34', 'TV 5', 'Kanal B', 'Kon TV', 'Çay TV', 'Kanal 3', 'Kanal 15',
+    'Kanal 23', 'Kanal 33', 'Kanal 42', 'Kanal 58', 'Kanal Fırat', 'Ege TV',
+    'Kanal Urfa', 'Bengütürk', 'ART Televizyonu'
+  ],
+  meclis: [
+    'TBMM TV', 'TRT EBA TV İlkokul', 'TRT EBA TV Ortaokul', 'TRT EBA TV Lise',
+    'Meteoroloji TV', 'AFAD TV', 'Anadolu Ajansı'
+  ],
+  alisveris: [
+    'Show TV Shop', 'Morningstar TV', 'Shopping TV', 'Ekol TV Shop', 'Merter TV'
+  ],
+  yabanci: [],
+  radyo: [
+    'TRT Radyo 1', 'TRT FM', 'TRT Radyo 3', 'TRT Nağme', 'TRT Türkü', 'TRT Radyo Haber',
+    'Radyo Spor', 'Kral FM', 'Power FM', 'Number One FM', 'Slow Türk', 'Metro FM',
+    'Süper FM', 'Best FM', 'Radyo D', 'Alem FM', 'Radyo 7', 'Radyo Fenomen'
+  ]
+};
+
+/* Şablonu düz sıralı diziye çevirir: [{ad, grup, sira}] */
+TK.turksatDuzSablon = function () {
+  var out = [], sira = 1;
+  TK.TURKSAT_GRUPLAR.forEach(function (g) {
+    (TK.TURKSAT_SABLON[g.id] || []).forEach(function (ad) {
+      out.push({ ad: ad, grup: g.id, sira: sira++ });
+    });
+  });
+  return out;
+};
+
+/* ---- src/ui/app.js ---- */
+/* Türksat Kanal Sıralama Paneli — arayüz denetleyicisi. */
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = TK.util.esc;
+
+  var D = {
+    kategori: 'tv', marka: '', model: '', seriSecimi: '',
+    cihaz: null,          /* TK.modelCoz sonucu */
+    kanallar: [],         /* {id, ad, num, grup, tur, kaynakIndeks} */
+    secili: {},           /* id -> true */
+    gecmis: [],
+    kaynak: null          /* {tur, dosyaAdi, ham, zipDosyalari, zipIndeks, profil, adaylar, xmlCozum} */
+  };
+
+  /* ------------------------------------------------------------------ günlük */
+  function log(mesaj, tip) {
+    var g = $('#gunluk');
+    var d = document.createElement('div');
+    d.className = tip || '';
+    d.textContent = mesaj;
+    g.insertBefore(d, g.firstChild);
+    while (g.children.length > 60) g.removeChild(g.lastChild);
+  }
+
+  /* ------------------------------------------------------------- cihaz seçimi */
+  function markalariDoldur() {
+    var sel = $('#marka');
+    var liste = TK.MARKALAR.filter(function (m) { return m.kategori === D.kategori; })
+                           .sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
+    sel.innerHTML = liste.map(function (m) {
+      return '<option value="' + esc(m.ad) + '">' + esc(m.ad) + '</option>';
+    }).join('');
+    D.marka = liste.length ? liste[0].ad : '';
+    sel.value = D.marka;
+    serileriDoldur();
+  }
+
+  function serileriDoldur() {
+    var marka = TK.MARKALAR.find(function (m) { return m.ad === D.marka; });
+    var sel = $('#seri');
+    sel.innerHTML = '<option value="">— model kodundan otomatik bul —</option>' +
+      ((marka && marka.seriler) || []).map(function (s, i) {
+        return '<option value="' + i + '">' + esc(s.ad) + '</option>';
+      }).join('');
+    sel.value = '';
+    D.seriSecimi = '';
+    cihaziGuncelle();
+  }
+
+  function cihaziGuncelle() {
+    var cihaz = TK.modelCoz(D.marka, D.model);
+    if (cihaz && D.seriSecimi !== '') {
+      var marka = TK.MARKALAR.find(function (m) { return m.ad === D.marka; });
+      var seri = marka.seriler[+D.seriSecimi];
+      if (seri) {
+        cihaz.seri = seri.ad; cihaz.seriBulundu = true;
+        cihaz.format = seri.format || marka.format;
+        cihaz.surum = seri.surum || null;
+        if (seri.profil) cihaz.profil = Object.assign({}, seri.profil);
+      }
+    }
+    D.cihaz = cihaz;
+    var f = cihaz ? TK.FORMATS[cihaz.format] : null;
+    var yetenekRozet = { generate: '<span class="rozet iyi">dosya üretilebilir</span>',
+                         template: '<span class="rozet uyari">TV\'nin kendi dosyası gerekir</span>',
+                         manual: '<span class="rozet hata">USB aktarımı yok · rehber üretilir</span>' };
+    $('#cihaz-karti').innerHTML = !cihaz ? '' :
+      '<div class="satir"><span>Seri</span><b>' + esc(cihaz.seri || 'bulunamadı') + '</b></div>' +
+      '<div class="satir"><span>Format</span><b>' + esc(f ? f.ad : cihaz.format) + '</b></div>' +
+      (cihaz.surum ? '<div class="satir"><span>Sürüm</span><b>' + esc(cihaz.surum) + '</b></div>' : '') +
+      '<div class="satir"><span>Dosya adı</span><b>' + esc(f ? f.dosyaAdi : '—') + '</b></div>' +
+      '<div class="satir"><span>Durum</span>' + (f ? yetenekRozet[f.capability] : '') + '</div>' +
+      (f ? '<p class="ipucu">' + esc(f.aciklama) + '</p>' : '') +
+      (!cihaz.seriBulundu && D.model
+        ? '<p class="ipucu">Model kodu bir seriyle eşleşmedi; markanın varsayılan formatı kullanılıyor. ' +
+          'Doğru seriyi listeden elle seçebilirsiniz.</p>' : '');
+
+    $('#usb-adimlari').innerHTML = (f && f.usb.length ? f.usb : ['Bu format için USB adımı tanımlı değil.'])
+      .map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('');
+
+    if (D.kaynak && D.kaynak.profil && cihaz && cihaz.profil && cihaz.profil.adKodlama) {
+      D.kaynak.profil.adKodlama = D.kaynak.profil.adKodlama || cihaz.profil.adKodlama;
+    }
+    ciktiNotunuGuncelle();
+    adimlariGuncelle();
+  }
+
+  function ciktiNotunuGuncelle() {
+    var f = D.cihaz ? TK.FORMATS[D.cihaz.format] : null;
+    var not = $('#tv-formati-not');
+    if (!f) { not.textContent = ''; return; }
+    if (f.capability === 'template' && !D.kaynak) {
+      not.innerHTML = '<b>Bu model için önce TV\'nizin kendi kanal listesi dosyasını yükleyin.</b> ' +
+        'Panel dosyanın içeriğini korur, yalnızca sıralamayı değiştirir.';
+    } else if (f.capability === 'manual') {
+      not.textContent = 'Bu cihaz USB ile kanal listesi almıyor. Sıralama CSV rehberi olarak indirilir.';
+    } else {
+      not.textContent = 'Çıktı: ' + f.dosyaAdi + ' — USB\'nin kök dizinine bu adla kopyalayın.';
+    }
+  }
+
+  function adimlariGuncelle() {
+    var adim = 1;
+    if (D.marka) adim = 2;
+    if (D.kanallar.length) adim = 3;
+    if (D.kanallar.length && (D.kaynak || (D.cihaz && TK.FORMATS[D.cihaz.format].capability !== 'template'))) adim = 4;
+    document.querySelectorAll('.adim').forEach(function (e) {
+      e.classList.toggle('etkin', +e.dataset.adim <= adim);
+    });
+  }
+
+  /* -------------------------------------------------------------- liste çizimi */
+  function listeyiCiz() {
+    var ul = $('#liste');
+    var arama = TK.util.norm($('#ara').value);
+    var grup = $('#grup-filtre').value;
+    ul.innerHTML = D.kanallar.map(function (k, i) {
+      var gizli = (arama && TK.util.norm(k.ad).indexOf(arama) < 0) || (grup && (k.grup || '') !== grup);
+      var g = TK.TURKSAT_GRUPLAR.find(function (x) { return x.id === k.grup; });
+      return '<li draggable="true" data-i="' + i + '"' +
+        ' class="' + (D.secili[k.id] ? 'secili ' : '') + (gizli ? 'gizli' : '') + '">' +
+        '<input type="checkbox" class="sec" ' + (D.secili[k.id] ? 'checked' : '') + '>' +
+        '<span class="tut" title="Sürükleyerek taşıyın">⋮⋮</span>' +
+        '<span class="no">' + (i + 1) + '</span>' +
+        '<span class="ad" contenteditable="true" spellcheck="false">' + esc(k.ad) + '</span>' +
+        (g ? '<span class="grup-etiketi" style="border-color:' + g.renk + '">' + esc(g.ad) + '</span>' : '') +
+        '</li>';
+    }).join('');
+    $('#liste-bos').style.display = D.kanallar.length ? 'none' : 'block';
+    $('#kanal-sayisi').textContent = D.kanallar.length + ' kanal';
+    var secAdet = Object.keys(D.secili).length;
+    $('#secim-bilgi').textContent = secAdet ? secAdet + ' kanal seçili' : '';
+    ['#btn-en-uste', '#btn-yukari', '#btn-asagi', '#btn-en-alta'].forEach(function (s) {
+      $(s).disabled = !secAdet;
+    });
+    gruplariDoldur();
+    adimlariGuncelle();
+  }
+
+  function gruplariDoldur() {
+    var sel = $('#grup-filtre'), mevcut = sel.value;
+    var kume = {};
+    D.kanallar.forEach(function (k) { if (k.grup) kume[k.grup] = 1; });
+    sel.innerHTML = '<option value="">Tüm gruplar</option>' + Object.keys(kume).map(function (id) {
+      var g = TK.TURKSAT_GRUPLAR.find(function (x) { return x.id === id; });
+      return '<option value="' + esc(id) + '">' + esc(g ? g.ad : id) + '</option>';
+    }).join('');
+    sel.value = mevcut;
+  }
+
+  /* ----------------------------------------------------------- sıralama işleri */
+  function gecmiseKaydet() {
+    D.gecmis.push(D.kanallar.slice());
+    if (D.gecmis.length > 50) D.gecmis.shift();
+  }
+
+  function seciliIndeksler() {
+    var out = [];
+    D.kanallar.forEach(function (k, i) { if (D.secili[k.id]) out.push(i); });
+    return out;
+  }
+
+  function tasi(yon) {
+    var idx = seciliIndeksler();
+    if (!idx.length) return;
+    gecmiseKaydet();
+    var secilenler = idx.map(function (i) { return D.kanallar[i]; });
+    var kalan = D.kanallar.filter(function (k) { return !D.secili[k.id]; });
+    var hedef;
+    if (yon === 'ust') hedef = 0;
+    else if (yon === 'alt') hedef = kalan.length;
+    else if (yon === 'yukari') hedef = Math.max(0, idx[0] - 1);
+    else hedef = Math.min(kalan.length, idx[0] + 1);
+    D.kanallar = kalan.slice(0, hedef).concat(secilenler, kalan.slice(hedef));
+    listeyiCiz();
+  }
+
+  function surukleBirak(kaynakIndeks, hedefIndeks) {
+    gecmiseKaydet();
+    var tasinacak;
+    if (D.secili[D.kanallar[kaynakIndeks].id]) {
+      tasinacak = D.kanallar.filter(function (k) { return D.secili[k.id]; });
+    } else {
+      tasinacak = [D.kanallar[kaynakIndeks]];
+    }
+    var kume = {};
+    tasinacak.forEach(function (k) { kume[k.id] = 1; });
+    var hedefKanal = D.kanallar[hedefIndeks];
+    var kalan = D.kanallar.filter(function (k) { return !kume[k.id]; });
+    var yer = kalan.indexOf(hedefKanal);
+    if (yer < 0) yer = kalan.length;
+    D.kanallar = kalan.slice(0, yer).concat(tasinacak, kalan.slice(yer));
+    listeyiCiz();
+  }
+
+  /* --------------------------------------------------------------- içe aktarma */
+  function dosyaOku(file) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(new Uint8Array(fr.result)); };
+      fr.onerror = function () { rej(new Error('Dosya okunamadı')); };
+      fr.readAsArrayBuffer(file);
+    });
+  }
+
+  function metinMi(u8) {
+    var n = Math.min(u8.length, 512), yazi = 0;
+    for (var i = 0; i < n; i++) {
+      var b = u8[i];
+      if (b === 9 || b === 10 || b === 13 || (b >= 32 && b < 127)) yazi++;
+    }
+    return n > 0 && yazi / n > 0.9;
+  }
+
+  async function dosyayiIsle(file) {
+    try {
+      log('Yükleniyor: ' + file.name + ' (' + file.size + " bayt)");
+      var u8 = await dosyaOku(file);
+      var ad = file.name.toLowerCase();
+
+      if (TK.zip.zipMi(u8)) {
+        var dosyalar = await TK.zip.oku(u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength));
+        log('Arşiv açıldı: ' + dosyalar.length + ' dosya', 'i');
+        return arsiviIsle(file.name, dosyalar);
+      }
+      if (/\.(csv|txt)$/.test(ad)) return metniIsle(file.name, TK.util.metneCevir(u8, 'utf-8'), 'csv');
+      if (/\.m3u8?$/.test(ad))     return metniIsle(file.name, TK.util.metneCevir(u8, 'utf-8'), 'm3u');
+      if (/\.json$/.test(ad))      return metniIsle(file.name, TK.util.metneCevir(u8, 'utf-8'), 'json');
+      if (/\.(xml|tll)$/.test(ad) || metinMi(u8)) {
+        var metin = TK.util.metneCevir(u8, 'utf-8');
+        if (metin.indexOf('<') >= 0) return xmliIsle(file.name, metin, null, null);
+        return metniIsle(file.name, metin, /^#EXTM3U/.test(metin) ? 'm3u' : 'csv');
+      }
+      return ikiliyiIsle(file.name, u8, null, null);
+    } catch (e) {
+      log('HATA: ' + e.message, 'h');
+    }
+  }
+
+  function arsivAdayi(dosyalar) {
+    /* Kanal verisi büyük olasılıkla en büyük, adı kanal/channel/map/svl içeren dosyadır. */
+    var puanli = dosyalar.map(function (f, i) {
+      var puan = f.veri.length;
+      if (/(chan|kanal|map-|svl|service|dvb|tll|sdb)/i.test(f.ad)) puan *= 8;
+      if (/\.(jpg|png|bmp|ini|txt|log)$/i.test(f.ad)) puan *= 0.05;
+      return { i: i, puan: puan };
+    });
+    puanli.sort(function (a, b) { return b.puan - a.puan; });
+    return puanli[0].i;
+  }
+
+  function arsiviIsle(arsivAdi, dosyalar) {
+    var i = arsivAdayi(dosyalar);
+    var f = dosyalar[i];
+    log('Arşiv içinde seçilen dosya: ' + f.ad, 'i');
+    if (metinMi(f.veri)) {
+      var metin = TK.util.metneCevir(f.veri, 'utf-8');
+      if (metin.indexOf('<') >= 0) return xmliIsle(arsivAdi, metin, dosyalar, i);
+    }
+    return ikiliyiIsle(arsivAdi, f.veri, dosyalar, i);
+  }
+
+  function xmliIsle(dosyaAdi, metin, zipDosyalari, zipIndeks) {
+    var cozum = TK.xml.coz(metin);
+    D.kaynak = { tur: 'xml', dosyaAdi: dosyaAdi, xmlCozum: cozum,
+                 zipDosyalari: zipDosyalari, zipIndeks: zipIndeks };
+    kanallariAyarla(cozum.kanallar);
+    dosyaKartiniCiz([
+      ['Kaynak', dosyaAdi], ['Tür', 'XML'],
+      ['Kanal düğümü', '&lt;' + esc(cozum.etiket) + '&gt;'],
+      ['Ad alanı', esc(cozum.adAlani.ad) + (cozum.base64 ? ' (base64)' : '')],
+      ['Numara alanı', cozum.numAlani ? esc(cozum.numAlani.ad) : 'yok — sıra düğüm konumundan'],
+      ['Kanal sayısı', cozum.kanallar.length]
+    ]);
+    $('#profil-bolumu').classList.add('gizli');
+    log('XML çözüldü: ' + cozum.kanallar.length + ' kanal', 'i');
+  }
+
+  function metniIsle(dosyaAdi, metin, tur) {
+    var kanallar;
+    if (tur === 'm3u') kanallar = TK.text.m3uOku(metin);
+    else if (tur === 'json') {
+      var p = JSON.parse(metin);
+      kanallar = p.kanallar || [];
+      if (p.marka) { D.marka = p.marka; $('#marka').value = p.marka; }
+      if (p.model) { D.model = p.model; $('#model').value = p.model; }
+      cihaziGuncelle();
+    } else kanallar = TK.text.csvOku(metin);
+    D.kaynak = { tur: 'metin', dosyaAdi: dosyaAdi, altTur: tur };
+    kanallariAyarla(kanallar);
+    dosyaKartiniCiz([['Kaynak', dosyaAdi], ['Tür', tur.toUpperCase()], ['Kanal sayısı', kanallar.length]]);
+    $('#profil-bolumu').classList.add('gizli');
+    log(tur.toUpperCase() + ' okundu: ' + kanallar.length + ' kanal', 'i');
+  }
+
+  function ikiliyiIsle(dosyaAdi, u8, zipDosyalari, zipIndeks) {
+    var adaylar = TK.binary.analiz(u8);
+    if (!adaylar.length) {
+      log('HATA: Dosyada tanınabilir kanal kaydı bulunamadı. Profil bölümünden değerleri elle girebilirsiniz.', 'h');
+      adaylar = [Object.assign(TK.varsayilanProfil({ kayitBoyutu: 64, adBayt: 32 }), { guven: 0, kayitSayisi: 0 })];
+    }
+    var kodlamaIpucu = D.cihaz && D.cihaz.profil ? D.cihaz.profil.adKodlama : null;
+    var secili = adaylar[0];
+    if (kodlamaIpucu) {
+      var uyan = adaylar.find(function (a) { return a.adKodlama === kodlamaIpucu; });
+      if (uyan) secili = uyan;
+    }
+    D.kaynak = { tur: 'binary', dosyaAdi: dosyaAdi, ham: u8, adaylar: adaylar,
+                 profil: Object.assign({}, secili), zipDosyalari: zipDosyalari, zipIndeks: zipIndeks };
+    profiliFormaYaz(D.kaynak.profil);
+    adaylariCiz();
+    ikiliKanallariOku();
+    $('#profil-bolumu').classList.remove('gizli');
+    $('#profil-bolumu').open = secili.guven < 80;
+  }
+
+  function ikiliKanallariOku() {
+    var kayitlar = TK.binary.kayitlariOku(D.kaynak.ham, D.kaynak.profil);
+    var kanallar = kayitlar.map(function (r) {
+      return { id: TK.util.id(), ad: r.ad, num: r.num, grup: '', tur: 'tv',
+               kaynakIndeks: r.indeks, bos: r.bos };
+    });
+    kanallariAyarla(kanallar);
+    var pr = D.kaynak.profil;
+    var doluAdet = kayitlar.filter(function (r) { return !r.bos; }).length;
+    dosyaKartiniCiz([
+      ['Kaynak', D.kaynak.dosyaAdi], ['Tür', 'İkili kayıt tablosu'],
+      ['Kayıt boyutu', pr.kayitBoyutu + ' bayt'], ['Kayıt sayısı', kayitlar.length],
+      ['Adı okunabilen', doluAdet],
+      ['Güven', (pr.guven != null ? pr.guven : 0) + '%'],
+      ['Numara alanı', pr.numaraAlaniBulundu ? ('0x' + pr.numAdres.toString(16) + ' · ' + pr.numBayt + ' bayt') : 'bulunamadı']
+    ]);
+    log('İkili dosya çözüldü: ' + kayitlar.length + ' kayıt, ' + doluAdet + ' adlı kanal',
+        doluAdet > 0 ? 'i' : 'u');
+    if (doluAdet === 0) log('Kanal adları okunamadı — profil değerlerini elle ayarlayın.', 'u');
+  }
+
+  function adaylariCiz() {
+    $('#aday-listesi').innerHTML = (D.kaynak.adaylar || []).map(function (a, i) {
+      return '<button class="aday' + (i === 0 ? ' secili' : '') + '" data-aday="' + i + '">' +
+        'Kayıt ' + a.kayitBoyutu + ' bayt · ad@' + a.adAdres + ' · ' + a.adKodlama +
+        ' · ' + a.kayitSayisi + ' kayıt · güven %' + a.guven + '</button>';
+    }).join('');
+  }
+
+  function profiliFormaYaz(pr) {
+    $('#pr-kayit').value = pr.kayitBoyutu; $('#pr-baslik').value = pr.baslikBoyutu;
+    $('#pr-ad').value = pr.adAdres; $('#pr-adbayt').value = pr.adBayt;
+    $('#pr-kodlama').value = pr.adKodlama; $('#pr-num').value = pr.numAdres;
+    $('#pr-numbayt').value = String(pr.numBayt); $('#pr-endian').value = pr.endian;
+    $('#pr-siralama').value = pr.siralama; $('#pr-crc').value = pr.crc;
+  }
+
+  function profiliFormdanOku() {
+    return Object.assign({}, D.kaynak.profil, {
+      kayitBoyutu: +$('#pr-kayit').value, baslikBoyutu: +$('#pr-baslik').value,
+      adAdres: +$('#pr-ad').value, adBayt: +$('#pr-adbayt').value,
+      adKodlama: $('#pr-kodlama').value, numAdres: +$('#pr-num').value,
+      numBayt: +$('#pr-numbayt').value, endian: $('#pr-endian').value,
+      siralama: $('#pr-siralama').value, crc: $('#pr-crc').value
+    });
+  }
+
+  function dosyaKartiniCiz(satirlar) {
+    var k = $('#dosya-karti');
+    k.classList.remove('gizli');
+    k.innerHTML = satirlar.map(function (s) {
+      return '<div class="satir"><span>' + s[0] + '</span><b>' + s[1] + '</b></div>';
+    }).join('');
+  }
+
+  function kanallariAyarla(kanallar) {
+    gecmiseKaydet();
+    D.kanallar = kanallar;
+    D.secili = {};
+    $('#tumunu-sec').checked = false;
+    listeyiCiz();
+  }
+
+  /* --------------------------------------------------------------- dışa aktarma */
+  async function tvFormatindaIndir() {
+    if (!D.cihaz) return log('Önce marka seçin.', 'u');
+    var f = TK.FORMATS[D.cihaz.format];
+    if (!D.kanallar.length) return log('Liste boş.', 'u');
+
+    if (D.cihaz.format === 'enigma2') {
+      return indirVeBildir('userbouquet.turksat.tv', TK.text.enigma2Yaz(D.kanallar), 'text/plain',
+                           'Enigma2 bouquet dosyası indirildi.');
+    }
+    if (f.capability === 'manual' || !D.kaynak || D.kaynak.tur === 'metin' || D.kaynak.tur === 'sablon') {
+      if (f.capability === 'template') {
+        log('Bu model için TV\'nin kendi kanal listesi dosyası gerekiyor. ' +
+            'Şimdilik sıralama rehberi (CSV) indiriliyor.', 'u');
+      }
+      await indirVeBildir('kanal_sirasi.csv', TK.text.csvYaz(D.kanallar), 'text/csv;charset=utf-8',
+                          'Sıralama rehberi indirildi: kanal_sirasi.csv');
+      return;
+    }
+
+    var adlar = D.kanallar.map(function (k) { return k.ad; });
+    var yeniSira = D.kanallar.map(function (k) { return k.kaynakIndeks; })
+                             .filter(function (i) { return typeof i === 'number'; });
+
+    if (D.kaynak.tur === 'xml') {
+      var metin = TK.xml.yenidenYaz(D.kaynak.xmlCozum, yeniSira, { adlar: adlar, baslangic: 1 });
+      var veri = new TextEncoder().encode(metin);
+      await ciktiyiVer(veri, f, 'application/xml');
+      return;
+    }
+    if (D.kaynak.tur === 'binary') {
+      var yeni = TK.binary.yenidenYaz(D.kaynak.ham, D.kaynak.profil, yeniSira,
+                                      { adlar: adlar, baslangic: 1 });
+      await ciktiyiVer(yeni, f, 'application/octet-stream');
+      return;
+    }
+  }
+
+  async function ciktiyiVer(veri, f, mime) {
+    if (D.kaynak.zipDosyalari) {
+      var dosyalar = D.kaynak.zipDosyalari.map(function (d, i) {
+        return { ad: d.ad, veri: i === D.kaynak.zipIndeks ? veri : d.veri };
+      });
+      var blob = await TK.zip.yaz(dosyalar);
+      await indirVeBildir(D.kaynak.dosyaAdi, blob, null,
+        'Arşiv yeniden paketlendi ve indirildi: ' + D.kaynak.dosyaAdi + ' — USB\'ye kopyalayın.');
+    } else {
+      await indirVeBildir(D.kaynak.dosyaAdi, veri, mime,
+        'Dosya indirildi: ' + D.kaynak.dosyaAdi + ' — USB\'ye kopyalayın.');
+    }
+  }
+
+  /* Dosyayı indirir ve sonucu günlüğe yazar. */
+  async function indirVeBildir(adi, veri, tip, basariMesaji) {
+    var sonuc = await TK.util.indir(adi, veri, tip);
+    if (sonuc.tamam) log(basariMesaji || ('Dosya indirildi: ' + adi), 'i');
+    else log(sonuc.mesaj, 'h');
+    return sonuc;
+  }
+
+  /* ------------------------------------------------------------------- olaylar */
+  function olaylariBagla() {
+    $('#kategori').onchange = function () { D.kategori = this.value; markalariDoldur(); };
+    $('#marka').onchange    = function () { D.marka = this.value; serileriDoldur(); };
+    $('#model').oninput     = function () { D.model = this.value; cihaziGuncelle(); };
+    $('#seri').onchange     = function () { D.seriSecimi = this.value; cihaziGuncelle(); };
+
+    $('#btn-dosya').onclick  = function () { $('#dosya-girisi').click(); };
+    $('#btn-klasor').onclick = function () { $('#klasor-girisi').click(); };
+    $('#dosya-girisi').onchange = function () { if (this.files[0]) dosyayiIsle(this.files[0]); };
+    $('#klasor-girisi').onchange = function () {
+      var liste = Array.prototype.slice.call(this.files);
+      if (!liste.length) return;
+      /* Klasördeki en olası kanal dosyasını seç. */
+      liste.sort(function (a, b) {
+        var pa = a.size * (/(chan|kanal|map-|svl|sdb|tll|dvb)/i.test(a.name) ? 8 : 1);
+        var pb = b.size * (/(chan|kanal|map-|svl|sdb|tll|dvb)/i.test(b.name) ? 8 : 1);
+        return pb - pa;
+      });
+      log('Klasörde ' + liste.length + ' dosya bulundu, seçilen: ' + liste[0].name, 'i');
+      dosyayiIsle(liste[0]);
+    };
+
+    var birak = $('#birak');
+    ['dragenter', 'dragover'].forEach(function (e) {
+      birak.addEventListener(e, function (ev) { ev.preventDefault(); birak.classList.add('uzerinde'); });
+    });
+    ['dragleave', 'drop'].forEach(function (e) {
+      birak.addEventListener(e, function () { birak.classList.remove('uzerinde'); });
+    });
+    birak.addEventListener('drop', function (ev) {
+      ev.preventDefault();
+      if (ev.dataTransfer.files[0]) dosyayiIsle(ev.dataTransfer.files[0]);
+    });
+
+    $('#btn-sablonla-basla').onclick = function () {
+      var kanallar = TK.turksatDuzSablon().map(function (s) {
+        return { id: TK.util.id(), ad: s.ad, num: s.sira, grup: s.grup, tur: 'tv' };
+      });
+      D.kaynak = { tur: 'sablon', dosyaAdi: 'turksat-sablon' };
+      kanallariAyarla(kanallar);
+      dosyaKartiniCiz([['Kaynak', 'Türksat şablonu'], ['Kanal sayısı', kanallar.length]]);
+      log('Türksat şablonu yüklendi (' + kanallar.length + ' kanal).', 'i');
+      ciktiNotunuGuncelle();
+    };
+
+    $('#ara').oninput = listeyiCiz;
+    $('#grup-filtre').onchange = listeyiCiz;
+
+    $('#btn-sablon').onclick = function () {
+      if (!D.kanallar.length) return;
+      gecmiseKaydet();
+      var r = TK.text.sablonaGoreSirala(D.kanallar, 'sonaEkle');
+      D.kanallar = r.kanallar;
+      listeyiCiz();
+      log('Türksat sırası uygulandı: ' + r.eslesenAdet + ' kanal eşleşti, ' +
+          r.disarida + ' kanal listenin sonuna alındı.', 'i');
+    };
+    $('#btn-ada-gore').onclick = function () {
+      gecmiseKaydet();
+      D.kanallar.sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
+      listeyiCiz();
+    };
+    $('#btn-numaraya-gore').onclick = function () {
+      gecmiseKaydet();
+      D.kanallar.sort(function (a, b) { return (a.num || 0) - (b.num || 0); });
+      listeyiCiz();
+    };
+    $('#btn-ters').onclick = function () { gecmiseKaydet(); D.kanallar.reverse(); listeyiCiz(); };
+    $('#btn-geri').onclick = function () {
+      if (!D.gecmis.length) return log('Geri alınacak işlem yok.', 'u');
+      D.kanallar = D.gecmis.pop();
+      listeyiCiz();
+    };
+
+    $('#btn-en-uste').onclick = function () { tasi('ust'); };
+    $('#btn-yukari').onclick  = function () { tasi('yukari'); };
+    $('#btn-asagi').onclick   = function () { tasi('asagi'); };
+    $('#btn-en-alta').onclick = function () { tasi('alt'); };
+
+    $('#tumunu-sec').onchange = function () {
+      D.secili = {};
+      if (this.checked) D.kanallar.forEach(function (k) { D.secili[k.id] = true; });
+      listeyiCiz();
+    };
+
+    var liste = $('#liste'), suruklenen = null;
+    liste.addEventListener('change', function (ev) {
+      if (!ev.target.classList.contains('sec')) return;
+      var i = +ev.target.closest('li').dataset.i;
+      var id = D.kanallar[i].id;
+      if (ev.target.checked) D.secili[id] = true; else delete D.secili[id];
+      listeyiCiz();
+    });
+    liste.addEventListener('blur', function (ev) {
+      if (!ev.target.classList.contains('ad')) return;
+      var i = +ev.target.closest('li').dataset.i;
+      var yeni = ev.target.textContent.trim();
+      if (yeni && yeni !== D.kanallar[i].ad) {
+        D.kanallar[i].ad = yeni;
+        log('Kanal adı değiştirildi: ' + yeni, 'i');
+      }
+    }, true);
+    liste.addEventListener('dragstart', function (ev) {
+      var li = ev.target.closest('li');
+      if (!li) return;
+      suruklenen = +li.dataset.i;
+      li.classList.add('suruklenen');
+      ev.dataTransfer.effectAllowed = 'move';
+    });
+    liste.addEventListener('dragover', function (ev) {
+      ev.preventDefault();
+      var li = ev.target.closest('li');
+      liste.querySelectorAll('.hedef').forEach(function (e) { e.classList.remove('hedef'); });
+      if (li) li.classList.add('hedef');
+    });
+    liste.addEventListener('drop', function (ev) {
+      ev.preventDefault();
+      var li = ev.target.closest('li');
+      liste.querySelectorAll('.hedef').forEach(function (e) { e.classList.remove('hedef'); });
+      if (li && suruklenen !== null) surukleBirak(suruklenen, +li.dataset.i);
+      suruklenen = null;
+    });
+    liste.addEventListener('dragend', function () {
+      liste.querySelectorAll('.suruklenen,.hedef').forEach(function (e) {
+        e.classList.remove('suruklenen', 'hedef');
+      });
+      suruklenen = null;
+    });
+
+    $('#aday-listesi').addEventListener('click', function (ev) {
+      var b = ev.target.closest('.aday');
+      if (!b) return;
+      D.kaynak.profil = Object.assign({}, D.kaynak.adaylar[+b.dataset.aday]);
+      profiliFormaYaz(D.kaynak.profil);
+      adaylariCiz();
+      ikiliKanallariOku();
+    });
+    $('#btn-yeniden-oku').onclick = function () {
+      if (!D.kaynak || D.kaynak.tur !== 'binary') return;
+      D.kaynak.profil = profiliFormdanOku();
+      ikiliKanallariOku();
+    };
+
+    $('#btn-tv-formati').onclick = tvFormatindaIndir;
+    $('#btn-csv').onclick = function () {
+      indirVeBildir('kanal_sirasi.csv', TK.text.csvYaz(D.kanallar), 'text/csv;charset=utf-8');
+    };
+    $('#btn-m3u').onclick = function () {
+      indirVeBildir('kanallar.m3u', TK.text.m3uYaz(D.kanallar), 'audio/x-mpegurl');
+    };
+    $('#btn-json').onclick = function () {
+      indirVeBildir('kanal-projesi.json', TK.text.jsonYaz({
+        surum: 1, tarih: new Date().toISOString(), marka: D.marka, model: D.model,
+        format: D.cihaz ? D.cihaz.format : null, kanallar: D.kanallar
+      }), 'application/json');
+    };
+    $('#btn-enigma2').onclick = function () {
+      indirVeBildir('userbouquet.turksat.tv', TK.text.enigma2Yaz(D.kanallar), 'text/plain');
+    };
+  }
+
+  /* ---------------------------------------------------------------- başlangıç */
+  markalariDoldur();
+  olaylariBagla();
+  listeyiCiz();
+  log('Panel hazır. Önce cihazınızı seçin, sonra kanal listesi dosyanızı yükleyin.', 'i');
+
+  /* Yayımlanmış sayfada indirme türleri kısıtlı; kullanıcıyı önden uyar. */
+  if (window.claude && typeof window.claude.use === 'function') {
+    $('#ortam-notu').textContent =
+      'Bu paylaşılan sayfada yalnızca CSV ve proje yedeği kaydedilebiliyor. ' +
+      'TV formatındaki dosyayı (.bin, .scm, .TLL, .zip) almak için paneli ' +
+      'bilgisayarınıza indirip index.html olarak açın.';
+  }
+})();
+
+</script>
+</body>
+</html>

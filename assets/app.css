@@ -1,22 +1,32 @@
 :root {
-  --zemin: #0f1420;
-  --yuzey: #161d2c;
-  --yuzey2: #1e2739;
-  --cizgi: #2a3448;
-  --metin: #e6ecf5;
-  --soluk: #94a3b8;
-  --vurgu: #38bdf8;
+  /* Açık tema tam palet. Koyu tema yalnızca bu simgeleri yeniden tanımlar. */
+  --zemin: #f1f5f9;
+  --yuzey: #ffffff;
+  --yuzey2: #f8fafc;
+  --cizgi: #dbe3ec;
+  --metin: #0f172a;
+  --soluk: #64748b;
+  --vurgu: #0284c7;
   --vurgu2: #0ea5e9;
-  --uyari: #f59e0b;
-  --hata: #f43f5e;
-  --iyi: #22c55e;
+  --vurgu-metin: #04121c;
+  --uyari: #b45309;
+  --hata: #be123c;
+  --iyi: #15803d;
   --r: 10px;
 }
-@media (prefers-color-scheme: light) {
-  :root {
-    --zemin: #f1f5f9; --yuzey: #ffffff; --yuzey2: #f8fafc; --cizgi: #dbe3ec;
-    --metin: #0f172a; --soluk: #64748b;
+/* Sistem koyu tema — panelde açık tema seçilmediyse geçerli. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --zemin: #0f1420; --yuzey: #161d2c; --yuzey2: #1e2739; --cizgi: #2a3448;
+    --metin: #e6ecf5; --soluk: #94a3b8; --vurgu: #38bdf8; --vurgu2: #0ea5e9;
+    --vurgu-metin: #04121c; --uyari: #f59e0b; --hata: #f43f5e; --iyi: #22c55e;
   }
+}
+/* Açıkça koyu tema seçildiyse sistem ayarından bağımsız geçerli. */
+:root[data-theme="dark"] {
+  --zemin: #0f1420; --yuzey: #161d2c; --yuzey2: #1e2739; --cizgi: #2a3448;
+  --metin: #e6ecf5; --soluk: #94a3b8; --vurgu: #38bdf8; --vurgu2: #0ea5e9;
+  --vurgu-metin: #04121c; --uyari: #f59e0b; --hata: #f43f5e; --iyi: #22c55e;
 }
 * { box-sizing: border-box; }
 body {
@@ -34,7 +44,7 @@ h3 { font-size: 14px; margin: 0 0 8px; }
 .adimlar { display: flex; gap: 8px; flex-wrap: wrap; }
 .adim { font-size: 12px; padding: 4px 10px; border-radius: 999px;
         background: var(--yuzey2); color: var(--soluk); border: 1px solid var(--cizgi); }
-.adim.etkin { background: var(--vurgu2); color: #04121c; border-color: transparent; font-weight: 600; }
+.adim.etkin { background: var(--vurgu2); color: var(--vurgu-metin); border-color: transparent; font-weight: 600; }
 
 .duzen { max-width: 1600px; margin: 0 auto; padding: 20px; display: grid;
          grid-template-columns: 300px 1fr 360px; gap: 20px; align-items: start; }
@@ -55,7 +65,7 @@ input[type=checkbox], input[type=radio] { width: auto; }
 button { cursor: pointer; width: auto; }
 button:hover:not(:disabled) { border-color: var(--vurgu); }
 button:disabled { opacity: .4; cursor: default; }
-button.birincil { background: var(--vurgu2); color: #04121c; border-color: transparent; font-weight: 600; }
+button.birincil { background: var(--vurgu2); color: var(--vurgu-metin); border-color: transparent; font-weight: 600; }
 button.buyuk { width: 100%; padding: 12px; font-size: 16px; margin-bottom: 8px; }
 button.baglanti { background: none; border: none; color: var(--vurgu); padding: 8px 0; text-decoration: underline; }
 

@@ -8,9 +8,21 @@ Kanal listeniz bilgisayarınızdan hiçbir yere gönderilmez.
 
 ![Panel](docs/panel.png)
 
+## Paneli açmak
+
+* **Bilgisayarda (önerilen):** depoyu indirin, `index.html` dosyasına çift tıklayın.
+  Tek dosyalık sürüm de var: `dagitim/panel.html` — tek başına kopyalanıp açılabilir.
+* **Tarayıcıda hızlı bakış:** depo herkese açık olduğu için tek dosyalık sürüm
+  doğrudan görüntülenebilir —
+  <https://raw.githack.com/aligokten/TURKSAT-Kanal-Listesi/main/dagitim/panel.html>
+
+TV formatındaki çıktıyı (`.bin`, `.scm`, `.TLL`, `.zip`) indirmek için paneli
+bilgisayarınızda açmanız gerekir; paylaşılan sayfa sürümlerinde yalnızca CSV ve
+proje yedeği kaydedilebilir.
+
 ## Hızlı kullanım
 
-1. `index.html` dosyasına çift tıklayın (Chrome veya Edge önerilir).
+1. Paneli yukarıdaki yollardan biriyle açın (Chrome veya Edge önerilir).
 2. **1 · Televizyonunuz** — cihaz türü, marka ve model kodunu girin.
    Panel modelin hangi kanal listesi formatını kullandığını bulur ve o markaya özel
    USB adımlarını gösterir.
@@ -110,6 +122,14 @@ src/data/brands.js    markalar, model serileri, format eşlemesi
 src/data/turksat.js   Türksat sıralama şablonu ve kanal grupları
 src/ui/app.js         arayüz denetleyicisi
 test/uctan-uca.js     uçtan uca regresyon testi
+araclar/tek-dosya.js  CSS ve JS'i tek HTML dosyasında birleştiren derleyici
+dagitim/panel.html    üretilen tek dosyalık sürüm
+```
+
+Kaynak dosyalarda değişiklik yaptıktan sonra tek dosyalık sürümü tazelemek için:
+
+```bash
+node araclar/tek-dosya.js
 ```
 
 ## Test

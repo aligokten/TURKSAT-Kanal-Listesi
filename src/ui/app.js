@@ -385,15 +385,16 @@
     if (!D.kanallar.length) return log('Liste boş.', 'u');
 
     if (D.cihaz.format === 'enigma2') {
-      TK.util.indir('userbouquet.turksat.tv', TK.text.enigma2Yaz(D.kanallar), 'text/plain');
-      return log('Enigma2 bouquet dosyası indirildi.', 'i');
+      return indirVeBildir('userbouquet.turksat.tv', TK.text.enigma2Yaz(D.kanallar), 'text/plain',
+                           'Enigma2 bouquet dosyası indirildi.');
     }
     if (f.capability === 'manual' || !D.kaynak || D.kaynak.tur === 'metin' || D.kaynak.tur === 'sablon') {
       if (f.capability === 'template') {
         log('Bu model için TV\'nin kendi kanal listesi dosyası gerekiyor. ' +
             'Şimdilik sıralama rehberi (CSV) indiriliyor.', 'u');
       }
-      TK.util.indir('kanal_sirasi.csv', TK.text.csvYaz(D.kanallar), 'text/csv;charset=utf-8');
+      await indirVeBildir('kanal_sirasi.csv', TK.text.csvYaz(D.kanallar), 'text/csv;charset=utf-8',
+                          'Sıralama rehberi indirildi: kanal_sirasi.csv');
       return;
     }
 
@@ -421,12 +422,20 @@
         return { ad: d.ad, veri: i === D.kaynak.zipIndeks ? veri : d.veri };
       });
       var blob = await TK.zip.yaz(dosyalar);
-      TK.util.indir(D.kaynak.dosyaAdi, blob);
-      log('Arşiv yeniden paketlendi ve indirildi: ' + D.kaynak.dosyaAdi, 'i');
+      await indirVeBildir(D.kaynak.dosyaAdi, blob, null,
+        'Arşiv yeniden paketlendi ve indirildi: ' + D.kaynak.dosyaAdi + ' — USB\'ye kopyalayın.');
     } else {
-      TK.util.indir(D.kaynak.dosyaAdi, veri, mime);
-      log('Dosya indirildi: ' + D.kaynak.dosyaAdi + ' — USB\'ye kopyalayın.', 'i');
+      await indirVeBildir(D.kaynak.dosyaAdi, veri, mime,
+        'Dosya indirildi: ' + D.kaynak.dosyaAdi + ' — USB\'ye kopyalayın.');
     }
+  }
+
+  /* Dosyayı indirir ve sonucu günlüğe yazar. */
+  async function indirVeBildir(adi, veri, tip, basariMesaji) {
+    var sonuc = await TK.util.indir(adi, veri, tip);
+    if (sonuc.tamam) log(basariMesaji || ('Dosya indirildi: ' + adi), 'i');
+    else log(sonuc.mesaj, 'h');
+    return sonuc;
   }
 
   /* ------------------------------------------------------------------- olaylar */
@@ -575,19 +584,19 @@
 
     $('#btn-tv-formati').onclick = tvFormatindaIndir;
     $('#btn-csv').onclick = function () {
-      TK.util.indir('kanal_sirasi.csv', TK.text.csvYaz(D.kanallar), 'text/csv;charset=utf-8');
+      indirVeBildir('kanal_sirasi.csv', TK.text.csvYaz(D.kanallar), 'text/csv;charset=utf-8');
     };
     $('#btn-m3u').onclick = function () {
-      TK.util.indir('kanallar.m3u', TK.text.m3uYaz(D.kanallar), 'audio/x-mpegurl');
+      indirVeBildir('kanallar.m3u', TK.text.m3uYaz(D.kanallar), 'audio/x-mpegurl');
     };
     $('#btn-json').onclick = function () {
-      TK.util.indir('kanal-projesi.json', TK.text.jsonYaz({
+      indirVeBildir('kanal-projesi.json', TK.text.jsonYaz({
         surum: 1, tarih: new Date().toISOString(), marka: D.marka, model: D.model,
         format: D.cihaz ? D.cihaz.format : null, kanallar: D.kanallar
       }), 'application/json');
     };
     $('#btn-enigma2').onclick = function () {
-      TK.util.indir('userbouquet.turksat.tv', TK.text.enigma2Yaz(D.kanallar), 'text/plain');
+      indirVeBildir('userbouquet.turksat.tv', TK.text.enigma2Yaz(D.kanallar), 'text/plain');
     };
   }
 
@@ -596,4 +605,12 @@
   olaylariBagla();
   listeyiCiz();
   log('Panel hazır. Önce cihazınızı seçin, sonra kanal listesi dosyanızı yükleyin.', 'i');
+
+  /* Yayımlanmış sayfada indirme türleri kısıtlı; kullanıcıyı önden uyar. */
+  if (window.claude && typeof window.claude.use === 'function') {
+    $('#ortam-notu').textContent =
+      'Bu paylaşılan sayfada yalnızca CSV ve proje yedeği kaydedilebiliyor. ' +
+      'TV formatındaki dosyayı (.bin, .scm, .TLL, .zip) almak için paneli ' +
+      'bilgisayarınıza indirip index.html olarak açın.';
+  }
 })();
