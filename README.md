@@ -1,0 +1,1 @@
+# TURKSAT-Kanal-Listesi
